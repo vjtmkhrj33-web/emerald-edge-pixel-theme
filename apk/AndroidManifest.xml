@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.emeraldedge.pixeltheme"
+    android:versionCode="7"
+    android:versionName="3.4">
+
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="Emerald Edge"
+        android:theme="@style/Theme.EmeraldEdge">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="Emerald Edge">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.novalauncher.THEME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SET_WALLPAPER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".DockLaunchActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <!-- Clock Widget -->
+        <receiver
+            android:name=".EmeraldEdgeWidgetProvider"
+            android:exported="true"
+            android:label="Emerald Edge Clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/emerald_edge_widget_info" />
+        </receiver>
+
+        <!-- Scrollable Vertical Dock Widget -->
+        <receiver
+            android:name=".VerticalDockWidgetProvider"
+            android:exported="true"
+            android:label="Emerald Edge Vertical Dock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vertical_dock_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".VerticalDockService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Vertical Persistent Search Bar Widget -->
+        <receiver
+            android:name=".VerticalSearchWidgetProvider"
+            android:exported="true"
+            android:label="Emerald Edge Vertical Search">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vertical_search_widget_info" />
+        </receiver>
+
+    </application>
+</manifest>

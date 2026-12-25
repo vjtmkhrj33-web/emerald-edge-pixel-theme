@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EmeraldEdge" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#A7F3D0</item>
+        <item name="android:colorPrimaryDark">#020805</item>
+        <item name="android:colorAccent">#A7F3D0</item>
+        <item name="android:windowBackground">#020805</item>
+        <item name="android:statusBarColor">#020805</item>
+        <item name="android:navigationBarColor">#020805</item>
+    </style>
+</resources>

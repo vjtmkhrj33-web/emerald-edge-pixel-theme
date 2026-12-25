@@ -1,0 +1,11 @@
+# Signing keys & build outputs
+*.jks
+*.keystore
+*.idsig
+*.zip
+apk/build/
+screenshots/
+_thumb_tmp.jpg
+*.log
+.DS_Store
+Thumbs.db
