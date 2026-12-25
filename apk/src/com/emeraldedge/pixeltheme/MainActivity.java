@@ -16,6 +16,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -91,6 +92,17 @@ public class MainActivity extends Activity {
                 .apply();
             VerticalSearchWidgetProvider.refreshAll(this);
             Toast.makeText(this, "Vertical Search saved & applied!", Toast.LENGTH_SHORT).show();
+        });
+
+        // Clock Quote Controls
+        EditText edtQuote = findViewById(R.id.edt_clock_quote);
+        edtQuote.setText(sp.getString(EmeraldEdgeWidgetProvider.KEY_CLOCK_QUOTE, ""));
+        findViewById(R.id.btn_apply_clock_quote).setOnClickListener(v -> {
+            sp.edit()
+                .putString(EmeraldEdgeWidgetProvider.KEY_CLOCK_QUOTE, edtQuote.getText().toString().trim())
+                .apply();
+            EmeraldEdgeWidgetProvider.refreshAll(this);
+            Toast.makeText(this, "Clock widget updated!", Toast.LENGTH_SHORT).show();
         });
 
         // Wallpapers Studio

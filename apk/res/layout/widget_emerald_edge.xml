@@ -9,40 +9,18 @@
     android:background="@android:color/transparent">
 
     <TextClock
-        android:id="@+id/widget_time_big"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:format12Hour="hh:mm"
-        android:format24Hour="HH:mm"
-        android:textColor="#FFFFFF"
-        android:textSize="44sp"
-        android:fontFamily="sans-serif-light"
-        android:includeFontPadding="false" />
-
-    <TextView
-        android:id="@+id/widget_subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="emerald edge"
-        android:textColor="#A7F3D0"
-        android:textSize="15sp"
-        android:fontFamily="sans-serif" />
-
-    <TextClock
         android:id="@+id/widget_pill_ampm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
         android:background="@drawable/pill_mint_bg"
-        android:paddingLeft="14dp"
-        android:paddingRight="14dp"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:format12Hour="hh:mm a"
         android:format24Hour="HH:mm"
         android:textColor="#064E3B"
-        android:textSize="13sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:fontFamily="sans-serif-medium" />
 
@@ -50,11 +28,22 @@
         android:id="@+id/widget_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:format12Hour="EEE, MMM d"
         android:format24Hour="EEE, MMM d"
         android:textColor="#E5E7EB"
-        android:textSize="13sp"
+        android:textSize="15sp"
         android:fontFamily="sans-serif" />
+
+    <TextView
+        android:id="@+id/widget_quote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text=""
+        android:textColor="#A7F3D0"
+        android:textSize="13sp"
+        android:fontFamily="sans-serif-light"
+        android:visibility="gone" />
 
 </LinearLayout>
