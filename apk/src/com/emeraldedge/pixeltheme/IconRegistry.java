@@ -68,6 +68,14 @@ public final class IconRegistry {
         MAP.put("com.google.android.apps.pixel.creativeassistant", R.drawable.ic_pixel);
         MAP.put("com.google.android.apps.pixel.health", R.drawable.ic_thermo);
         MAP.put("com.google.android.apps.pixel.support", R.drawable.ic_pixel);
+        MAP.put("com.google.android.apps.podcasts", R.drawable.ic_music);
+        MAP.put("com.google.android.as", R.drawable.ic_music);
+        MAP.put("com.google.intelligence.sense", R.drawable.ic_music);
+        MAP.put("com.google.android.apps.pixel.relationship", R.drawable.ic_pixel);
+        MAP.put("com.google.android.apps.pixel.tips", R.drawable.ic_pixel);
+        MAP.put("com.google.android.apps.accessibility.soundamplifier", R.drawable.ic_recorder);
+        MAP.put("com.google.android.accessibility.switchaccess", R.drawable.ic_settings);
+        MAP.put("com.google.android.apps.accessibility.voiceaccess", R.drawable.ic_mic);
         MAP.put("com.google.android.apps.recorder", R.drawable.ic_recorder);
         MAP.put("com.google.android.apps.safetyhub", R.drawable.ic_safety);
         MAP.put("com.google.android.apps.scone", R.drawable.ic_pixel);

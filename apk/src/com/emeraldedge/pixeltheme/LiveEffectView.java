@@ -136,7 +136,7 @@ public class LiveEffectView extends View {
                     by[i] = height + br[i];
                     bx[i] = rng.nextFloat() * width;
                 }
-                bokehPaint.setColor(i % 2 == 0 ? Color.argb(22, 167, 243, 208) : Color.argb(18, 52, 211, 153));
+                bokehPaint.setColor(i % 2 == 0 ? Color.argb(28, 251, 146, 60) : Color.argb(26, 59, 130, 246));
                 c.drawCircle(bx[i], by[i], br[i], bokehPaint);
             }
         }

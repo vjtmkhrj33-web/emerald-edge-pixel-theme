@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.EmeraldEdge" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#A7F3D0</item>
-        <item name="android:colorPrimaryDark">#020805</item>
-        <item name="android:colorAccent">#A7F3D0</item>
-        <item name="android:windowBackground">#020805</item>
-        <item name="android:statusBarColor">#020805</item>
-        <item name="android:navigationBarColor">#020805</item>
+        <item name="android:colorPrimary">#FDBA74</item>
+        <item name="android:colorPrimaryDark">#05070A</item>
+        <item name="android:colorAccent">#FDBA74</item>
+        <item name="android:windowBackground">#05070A</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:navigationBarColor">#00000000</item>
+    </style>
+
+    <style name="Theme.EmeraldHome" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:navigationBarColor">#00000000</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>

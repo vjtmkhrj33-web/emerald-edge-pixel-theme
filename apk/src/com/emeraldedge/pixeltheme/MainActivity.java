@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
     private SharedPreferences sp;
 
     private final String[] effectNames = { "Rain", "Snow", "Water Drops", "Emerald Fireflies", "Digital Pulse", "OLED Starfield", "Off (Static)" };
-    private final String[] accentNames = { "Mint (#A7F3D0)", "Pure White (#FFFFFF)", "Ice Blue (#BAE6FD)", "Amber (#FDE68A)", "Coral (#FDA4AF)" };
+    private final String[] accentNames = { "Warm Amber (Video)", "Steel Blue (Video)", "Pure White", "Emerald Mint", "Coral" };
     private final String[] dockModes = { "Tap-to-Slide Shade", "Bottom Glass Dock", "Right Vertical Rail", "Hidden" };
     private final String[] shadeNames = { "Frosted Glass", "Obsidian OLED", "Floating Glass Card", "Minimalist Clear" };
     private final String[] gestureActions = { "Toggle Shade", "Open App Drawer", "Global Search", "Notifications", "Open Studio", "None" };

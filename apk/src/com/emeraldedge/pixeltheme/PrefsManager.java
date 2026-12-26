@@ -42,11 +42,15 @@ public final class PrefsManager {
     public static final String KEY_G_SWIPE_DOWN = "g_swipe_down";
     public static final String KEY_G_LONG_PRESS = "g_long_press";
 
+    // Hidden Apps & External Widgets
+    public static final String KEY_HIDDEN_APPS = "hidden_apps";
+    public static final String KEY_EXT_WIDGETS = "ext_widget_ids";
+
     public static final int[] ACCENT_COLORS = {
-        Color.parseColor("#A7F3D0"), // Mint
+        Color.parseColor("#FDBA74"), // Warm Amber (Video)
+        Color.parseColor("#93C5FD"), // Steel Blue (Video)
         Color.parseColor("#FFFFFF"), // Pure White
-        Color.parseColor("#BAE6FD"), // Ice Blue
-        Color.parseColor("#FDE68A"), // Amber
+        Color.parseColor("#A7F3D0"), // Emerald Mint
         Color.parseColor("#FDA4AF"), // Coral
     };
 
@@ -103,6 +107,51 @@ public final class PrefsManager {
             sb.append(p);
         }
         sp(ctx).edit().putString(KEY_DOCK_APPS, sb.toString()).apply();
+    }
+
+    public static java.util.Set<String> getHiddenApps(Context ctx) {
+        java.util.Set<String> set = new java.util.HashSet<>();
+        String s = sp(ctx).getString(KEY_HIDDEN_APPS, "");
+        if (s != null && !s.trim().isEmpty()) {
+            for (String p : s.split(",")) {
+                if (!p.trim().isEmpty()) set.add(p.trim());
+            }
+        }
+        return set;
+    }
+
+    public static void setAppHidden(Context ctx, String pkg, boolean hide) {
+        java.util.Set<String> set = getHiddenApps(ctx);
+        if (hide) set.add(pkg);
+        else set.remove(pkg);
+        StringBuilder sb = new StringBuilder();
+        for (String p : set) {
+            if (sb.length() > 0) sb.append(",");
+            sb.append(p);
+        }
+        sp(ctx).edit().putString(KEY_HIDDEN_APPS, sb.toString()).apply();
+    }
+
+    public static List<Integer> getExtWidgetIds(Context ctx) {
+        List<Integer> ids = new ArrayList<>();
+        String s = sp(ctx).getString(KEY_EXT_WIDGETS, "");
+        if (s != null && !s.trim().isEmpty()) {
+            for (String p : s.split(",")) {
+                try {
+                    if (!p.trim().isEmpty()) ids.add(Integer.parseInt(p.trim()));
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        return ids;
+    }
+
+    public static void saveExtWidgetIds(Context ctx, List<Integer> ids) {
+        StringBuilder sb = new StringBuilder();
+        for (Integer id : ids) {
+            if (sb.length() > 0) sb.append(",");
+            sb.append(id);
+        }
+        sp(ctx).edit().putString(KEY_EXT_WIDGETS, sb.toString()).apply();
     }
 
     public static String exportJson(Context ctx) {

@@ -5,13 +5,11 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <!-- 60fps Live FX Canvas -->
     <com.emeraldedge.pixeltheme.LiveEffectView
         android:id="@+id/home_live_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Gesture Catcher -->
     <View
         android:id="@+id/home_touch_surface"
         android:layout_width="match_parent"
@@ -22,18 +20,17 @@
         android:id="@+id/home_widgets_layer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingTop="58dp"
-        android:paddingBottom="28dp"
-        android:paddingLeft="24dp"
-        android:paddingRight="24dp">
+        android:paddingTop="54dp"
+        android:paddingBottom="24dp"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp">
 
-        <!-- Top-Left Widget Stack -->
         <LinearLayout
             android:id="@+id/w_top_stack"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:layout_alignParentStart="true"
+            android:layout_above="@+id/w_bottom_stack"
             android:orientation="vertical">
 
             <TextClock
@@ -106,8 +103,8 @@
                 android:id="@+id/w_quote_card"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:maxWidth="240dp"
+                android:layout_marginTop="10dp"
+                android:maxWidth="250dp"
                 android:background="@drawable/drawer_glass_card_bg"
                 android:paddingLeft="14dp"
                 android:paddingRight="14dp"
@@ -117,9 +114,16 @@
                 android:textColor="#D1D5DB"
                 android:textSize="13sp"
                 android:visibility="gone" />
+
+            <!-- External App Widgets Host Container -->
+            <LinearLayout
+                android:id="@+id/w_external_widgets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
         </LinearLayout>
 
-        <!-- Right Vertical Rail (Dock Mode 2) -->
         <ListView
             android:id="@+id/w_right_rail"
             android:layout_width="56dp"
@@ -134,7 +138,6 @@
             android:scrollbars="none"
             android:visibility="gone" />
 
-        <!-- Bottom Stack (Search Pill + Bottom Dock) -->
         <LinearLayout
             android:id="@+id/w_bottom_stack"
             android:layout_width="match_parent"
@@ -203,7 +206,7 @@
 
     </RelativeLayout>
 
-    <!-- Sliding Vertical Shade Panel (Dock Mode 0) -->
+    <!-- Sliding Vertical Shade Panel -->
     <LinearLayout
         android:id="@+id/home_shade_panel"
         android:layout_width="232dp"
@@ -244,8 +247,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="14dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
             android:background="#33A7F3D0" />
 
         <GridView
@@ -260,89 +263,131 @@
             android:overScrollMode="never" />
     </LinearLayout>
 
-    <!-- Niagara A-Z + Frosted Glass App Drawer Overlay -->
-    <LinearLayout
+    <!-- Categorized + A-Z Floating Slider + Frosted Glass App Drawer -->
+    <FrameLayout
         android:id="@+id/home_drawer_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:background="#73020805"
-        android:paddingTop="48dp"
-        android:paddingBottom="20dp"
-        android:paddingLeft="14dp"
-        android:paddingRight="8dp"
+        android:background="#80020805"
         android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginEnd="8dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/drawer_glass_card_bg"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="38dp"
+            android:paddingBottom="18dp"
             android:paddingLeft="14dp"
-            android:paddingRight="10dp">
+            android:paddingRight="8dp">
 
-            <EditText
-                android:id="@+id/drawer_search_input"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:hint="Search apps..."
-                android:textColor="#FFFFFF"
-                android:textColorHint="#9CA3AF"
-                android:textSize="14sp"
-                android:singleLine="true" />
+            <!-- Lucrative Mint Drag Handle -->
+            <View
+                android:id="@+id/drawer_drag_handle"
+                android:layout_width="48dp"
+                android:layout_height="5dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/pill_mint_bg" />
 
-            <ImageView
-                android:id="@+id/drawer_btn_studio"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_settings"
-                android:scaleType="fitCenter" />
-
-            <TextView
-                android:id="@+id/drawer_btn_close"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:gravity="center"
-                android:text="✕"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <GridView
-                android:id="@+id/drawer_apps_grid"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:numColumns="4"
-                android:verticalSpacing="10dp"
-                android:horizontalSpacing="8dp"
-                android:scrollbars="none"
-                android:overScrollMode="never" />
-
-            <!-- Niagara-style A-Z Quick-Jump Alphabet Rail -->
+            <!-- Search Bar + Studio + Close -->
             <LinearLayout
-                android:id="@+id/drawer_az_rail"
-                android:layout_width="26dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="4dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:background="@drawable/dock_pill_vertical_bg"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp" />
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginEnd="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/drawer_glass_card_bg"
+                android:paddingLeft="14dp"
+                android:paddingRight="10dp">
+
+                <EditText
+                    android:id="@+id/drawer_search_input"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="Search apps (incl. hidden)..."
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#9CA3AF"
+                    android:textSize="14sp"
+                    android:singleLine="true" />
+
+                <ImageView
+                    android:id="@+id/drawer_btn_studio"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_settings"
+                    android:scaleType="fitCenter" />
+
+                <TextView
+                    android:id="@+id/drawer_btn_close"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:text="✕"
+                    android:textColor="#A7F3D0"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- Category Chips Bar -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/drawer_category_bar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <GridView
+                    android:id="@+id/drawer_apps_grid"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:numColumns="4"
+                    android:verticalSpacing="10dp"
+                    android:horizontalSpacing="8dp"
+                    android:scrollbars="none"
+                    android:overScrollMode="never" />
+
+                <LinearLayout
+                    android:id="@+id/drawer_az_rail"
+                    android:layout_width="28dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="4dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/dock_pill_vertical_bg"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp" />
+            </LinearLayout>
         </LinearLayout>
 
-    </LinearLayout>
+        <!-- Floating A-Z Letter Bubble (Shows when dragging slider) -->
+        <TextView
+            android:id="@+id/drawer_az_bubble"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:background="@drawable/pill_mint_bg"
+            android:text="A"
+            android:textColor="#064E3B"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 
 </FrameLayout>

@@ -1,16 +1,18 @@
 package com.emeraldedge.pixeltheme;
 
 import android.app.Activity;
-import android.content.Context;
+import android.app.AlertDialog;
+import android.appwidget.AppWidgetHost;
+import android.appwidget.AppWidgetHostView;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
-import android.graphics.drawable.Drawable;
 import android.os.BatteryManager;
 import android.os.Bundle;
 import android.text.Editable;
@@ -24,6 +26,7 @@ import android.view.ViewGroup;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridView;
@@ -32,6 +35,7 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextClock;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,32 +45,62 @@ import java.util.Set;
 
 public class EmeraldHomeActivity extends Activity {
 
+    private static final int APPWIDGET_HOST_ID = 2026;
+    public static final int REQ_PICK_WIDGET = 901;
+    private static final int REQ_CREATE_WIDGET = 902;
+
     private LiveEffectView liveBg;
     private LinearLayout shadePanel;
-    private LinearLayout drawerOverlay;
+    private FrameLayout drawerOverlay;
+    private TextView azBubble;
+
+    private AppWidgetManager appWidgetManager;
+    private AppWidgetHost appWidgetHost;
 
     private boolean shadeOpen = false;
     private boolean drawerOpen = false;
     private boolean isRight = true;
+    private String selectedCategory = "All";
 
     private final List<AppEntry> allApps = new ArrayList<>();
     private final List<AppEntry> filteredApps = new ArrayList<>();
     private BaseAdapter drawerAdapter;
 
+    private static final String[] CATEGORIES = { "All", "AI", "Google", "Finance", "Social", "Shopping", "Media", "Tools" };
+
     private static class AppEntry {
         final String pkg;
         final String label;
-        AppEntry(String pkg, String label) { this.pkg = pkg; this.label = label; }
+        final String category;
+        AppEntry(String pkg, String label, String category) {
+            this.pkg = pkg;
+            this.label = label;
+            this.category = category;
+        }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
         setContentView(R.layout.activity_emerald_home);
+
+        appWidgetManager = AppWidgetManager.getInstance(this);
+        appWidgetHost = new AppWidgetHost(this, APPWIDGET_HOST_ID);
 
         liveBg = findViewById(R.id.home_live_bg);
         shadePanel = findViewById(R.id.home_shade_panel);
         drawerOverlay = findViewById(R.id.home_drawer_overlay);
+        azBubble = findViewById(R.id.drawer_az_bubble);
 
         setupTouchAndGestures();
         setupDrawer();
@@ -74,16 +108,103 @@ public class EmeraldHomeActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        try { appWidgetHost.startListening(); } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        try { appWidgetHost.stopListening(); } catch (Exception ignored) {}
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         liveBg.start();
+        loadInstalledApps();
         applyAllPreferences();
+        renderExternalWidgets();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         liveBg.stop();
+    }
+
+    public void launchExternalWidgetPicker() {
+        int appWidgetId = appWidgetHost.allocateAppWidgetId();
+        Intent pickIntent = new Intent(AppWidgetManager.ACTION_APPWIDGET_PICK);
+        pickIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+        startActivityForResult(pickIntent, REQ_PICK_WIDGET);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && data != null) {
+            if (requestCode == REQ_PICK_WIDGET) {
+                int id = data.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+                if (id != -1) {
+                    AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(id);
+                    if (info != null && info.configure != null) {
+                        Intent cfg = new Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE);
+                        cfg.setComponent(info.configure);
+                        cfg.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+                        startActivityForResult(cfg, REQ_CREATE_WIDGET);
+                    } else {
+                        saveNewExternalWidget(id);
+                    }
+                }
+            } else if (requestCode == REQ_CREATE_WIDGET) {
+                int id = data.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+                if (id != -1) saveNewExternalWidget(id);
+            }
+        } else if (resultCode == RESULT_CANCELED && data != null) {
+            int id = data.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+            if (id != -1) appWidgetHost.deleteAppWidgetId(id);
+        }
+    }
+
+    private void saveNewExternalWidget(int id) {
+        List<Integer> ids = PrefsManager.getExtWidgetIds(this);
+        if (!ids.contains(id)) ids.add(id);
+        PrefsManager.saveExtWidgetIds(this, ids);
+        renderExternalWidgets();
+    }
+
+    private void renderExternalWidgets() {
+        LinearLayout container = findViewById(R.id.w_external_widgets);
+        container.removeAllViews();
+        final List<Integer> ids = PrefsManager.getExtWidgetIds(this);
+        for (final Integer id : ids) {
+            AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(id);
+            if (info == null) continue;
+            AppWidgetHostView hostView = appWidgetHost.createView(this, id, info);
+            hostView.setAppWidget(id, info);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.max(dp(110), info.minHeight)
+            );
+            lp.bottomMargin = dp(10);
+            hostView.setLayoutParams(lp);
+            hostView.setOnLongClickListener(v -> {
+                new AlertDialog.Builder(this)
+                    .setTitle(info.loadLabel(getPackageManager()))
+                    .setItems(new String[] { "Remove Widget" }, (d, w) -> {
+                        appWidgetHost.deleteAppWidgetId(id);
+                        List<Integer> cur = PrefsManager.getExtWidgetIds(this);
+                        cur.remove(id);
+                        PrefsManager.saveExtWidgetIds(this, cur);
+                        renderExternalWidgets();
+                    })
+                    .show();
+                return true;
+            });
+            container.addView(hostView);
+        }
     }
 
     private void applyAllPreferences() {
@@ -95,7 +216,6 @@ public class EmeraldHomeActivity extends Activity {
         isRight = sp.getBoolean(PrefsManager.KEY_SHADE_RIGHT, true);
         int shadeStyle = sp.getInt(PrefsManager.KEY_SHADE_STYLE, 0);
 
-        // 1. Modular Home Widgets
         boolean wClock = sp.getBoolean(PrefsManager.KEY_W_CLOCK, true);
         boolean wStacked = sp.getBoolean(PrefsManager.KEY_W_CLOCK_STACKED, false);
         boolean wBattery = sp.getBoolean(PrefsManager.KEY_W_BATTERY, true);
@@ -130,10 +250,8 @@ public class EmeraldHomeActivity extends Activity {
         } else {
             quoteCard.setVisibility(View.GONE);
         }
-
         searchPill.setVisibility(wSearch ? View.VISIBLE : View.GONE);
 
-        // 2. Dock Modes (0=SlideShade, 1=BottomDock, 2=RightRail, 3=Hidden)
         final List<String> dockApps = PrefsManager.getDockApps(this);
         final PackageManager pm = getPackageManager();
         LinearLayout bottomDock = findViewById(R.id.w_bottom_dock);
@@ -150,10 +268,9 @@ public class EmeraldHomeActivity extends Activity {
             for (int i = 0; i < count; i++) {
                 final String pkg = dockApps.get(i);
                 ImageView iv = new ImageView(this);
-                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0, sz, 1f);
-                iv.setLayoutParams(ilp);
+                iv.setLayoutParams(new LinearLayout.LayoutParams(0, sz, 1f));
                 iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                bindLinesIcon(pm, iv, pkg);
+                IconRenderer.bindIcon(this, pm, iv, pkg, getLabel(pm, pkg));
                 iv.setOnClickListener(v -> launchPackage(pkg));
                 bottomDock.addView(iv);
             }
@@ -169,14 +286,15 @@ public class EmeraldHomeActivity extends Activity {
                     iv.setLayoutParams(new ListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, sz + dp(8)));
                     iv.setPadding(dp(8), dp(4), dp(8), dp(4));
                     iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                    bindLinesIcon(pm, iv, dockApps.get(pos));
+                    String pkg = dockApps.get(pos);
+                    IconRenderer.bindIcon(EmeraldHomeActivity.this, pm, iv, pkg, getLabel(pm, pkg));
                     return iv;
                 }
             });
             rightRail.setOnItemClickListener((p, v, pos, id) -> launchPackage(dockApps.get(pos)));
         }
 
-        // 3. Configure Slide Shade
+        // Sliding Shade
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) shadePanel.getLayoutParams();
         lp.gravity = isRight ? Gravity.END : Gravity.START;
         if (shadeStyle == 2) {
@@ -194,8 +312,7 @@ public class EmeraldHomeActivity extends Activity {
             shadePanel.setBackgroundResource(R.drawable.shade_frosted_bg);
         }
         shadePanel.setLayoutParams(lp);
-        TextClock sDate = findViewById(R.id.home_shade_date);
-        sDate.setTextColor(accent);
+        ((TextClock) findViewById(R.id.home_shade_date)).setTextColor(accent);
 
         GridView shadeGrid = findViewById(R.id.home_shade_grid);
         shadeGrid.setAdapter(new BaseAdapter() {
@@ -209,13 +326,10 @@ public class EmeraldHomeActivity extends Activity {
                 ImageView iv = v.findViewById(R.id.shade_item_icon);
                 TextView tv = v.findViewById(R.id.shade_item_label);
                 String pkg = dockApps.get(pos);
+                String lbl = getLabel(pm, pkg);
                 tv.setVisibility(showLabels ? View.VISIBLE : View.GONE);
-                try {
-                    tv.setText(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString());
-                } catch (Exception e) {
-                    tv.setText(pkg);
-                }
-                bindLinesIcon(pm, iv, pkg);
+                tv.setText(lbl);
+                IconRenderer.bindIcon(EmeraldHomeActivity.this, pm, iv, pkg, lbl);
                 return v;
             }
         });
@@ -223,6 +337,28 @@ public class EmeraldHomeActivity extends Activity {
             launchPackage(dockApps.get(pos));
             if (shadeOpen) toggleShade(false);
         });
+        shadeGrid.setOnItemLongClickListener((p, v, pos, id) -> {
+            String pkg = dockApps.get(pos);
+            new AlertDialog.Builder(this)
+                .setTitle(getLabel(pm, pkg))
+                .setItems(new String[] { "Move Up", "Move Down", "Remove from Deck" }, (d, act) -> {
+                    if (act == 0 && pos > 0) Collections.swap(dockApps, pos, pos - 1);
+                    else if (act == 1 && pos < dockApps.size() - 1) Collections.swap(dockApps, pos, pos + 1);
+                    else if (act == 2) dockApps.remove(pos);
+                    PrefsManager.saveDockApps(this, dockApps);
+                    applyAllPreferences();
+                })
+                .show();
+            return true;
+        });
+    }
+
+    private String getLabel(PackageManager pm, String pkg) {
+        try {
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Exception e) {
+            return pkg;
+        }
     }
 
     private String getBatterySummary() {
@@ -261,7 +397,13 @@ public class EmeraldHomeActivity extends Activity {
             @Override
             public void onLongPress(MotionEvent e) {
                 if (!drawerOpen) {
-                    runGestureAction(PrefsManager.sp(EmeraldHomeActivity.this).getInt(PrefsManager.KEY_G_LONG_PRESS, 4));
+                    new AlertDialog.Builder(EmeraldHomeActivity.this)
+                        .setTitle("Emerald OS")
+                        .setItems(new String[] { "Open Emerald OS Studio", "+ Add External App Widget" }, (d, w) -> {
+                            if (w == 0) startActivity(new Intent(EmeraldHomeActivity.this, MainActivity.class));
+                            else launchExternalWidgetPicker();
+                        })
+                        .show();
                 }
             }
 
@@ -293,7 +435,7 @@ public class EmeraldHomeActivity extends Activity {
                 break;
             case 3: expandNotifications(); break;
             case 4: startActivity(new Intent(this, MainActivity.class)); break;
-            default: break; // 5 = None
+            default: break;
         }
     }
 
@@ -319,8 +461,8 @@ public class EmeraldHomeActivity extends Activity {
         }
     }
 
-    private void setupDrawer() {
-        final PackageManager pm = getPackageManager();
+    private void loadInstalledApps() {
+        PackageManager pm = getPackageManager();
         Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
         mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
         List<ResolveInfo> resolved = pm.queryIntentActivities(mainIntent, 0);
@@ -332,12 +474,76 @@ public class EmeraldHomeActivity extends Activity {
         for (ResolveInfo ri : resolved) {
             String pkg = ri.activityInfo.packageName;
             if (!seen.add(pkg)) continue;
-            allApps.add(new AppEntry(pkg, ri.loadLabel(pm).toString()));
+            String lbl = ri.loadLabel(pm).toString();
+            String cat = classifyApp(pkg, lbl, ri.activityInfo.applicationInfo);
+            allApps.add(new AppEntry(pkg, lbl, cat));
         }
-        filteredApps.clear();
-        filteredApps.addAll(allApps);
+        filterDrawerApps("");
+    }
 
+    private String classifyApp(String pkg, String lbl, ApplicationInfo ai) {
+        String p = pkg.toLowerCase();
+        String l = lbl.toLowerCase();
+        if (p.contains("openai") || p.contains("claude") || p.contains("perplexity") || p.contains("grok") || p.contains("bard") || l.contains("gemini") || p.contains("tailwind") || l.contains("meta ai")) return "AI";
+        if (p.contains("google") || p.contains("android.chrome") || p.contains("android.vending") || l.contains("pixel")) return "Google";
+        if (p.contains("paisa") || p.contains("phonepe") || p.contains("cred") || p.contains("dreamplug") || p.contains("bank") || p.contains("hdfc") || p.contains("icici") || p.contains("sbi") || p.contains("axis") || p.contains("amex") || p.contains("groww") || p.contains("kuvera") || p.contains("smartspends") || p.contains("jupiter") || p.contains("stablemoney") || p.contains("nps") || p.contains("lic")) return "Finance";
+        if (p.contains("whatsapp") || p.contains("instagram") || p.contains("facebook") || p.contains("twitter") || p.contains("linkedin") || p.contains("pinterest") || p.contains("barcelona")) return "Social";
+        if (p.contains("amazon") || p.contains("flipkart") || p.contains("swiggy") || p.contains("zomato") || p.contains("zepto") || p.contains("meesho") || p.contains("licious") || p.contains("slikk") || p.contains("firstcry") || p.contains("firstclub")) return "Shopping";
+        if (ai != null) {
+            if (ai.category == ApplicationInfo.CATEGORY_AUDIO || ai.category == ApplicationInfo.CATEGORY_VIDEO || ai.category == ApplicationInfo.CATEGORY_GAME || p.contains("hotstar") || p.contains("vlc")) return "Media";
+            if (ai.category == ApplicationInfo.CATEGORY_SOCIAL) return "Social";
+        }
+        return "Tools";
+    }
+
+    private void filterDrawerApps(String query) {
+        String q = query.trim().toLowerCase();
+        Set<String> hidden = PrefsManager.getHiddenApps(this);
+        filteredApps.clear();
+        for (AppEntry app : allApps) {
+            boolean isHidden = hidden.contains(app.pkg);
+            // Hidden apps only appear when explicitly typed in search!
+            if (isHidden && q.isEmpty()) continue;
+            if (!q.isEmpty()) {
+                if (app.label.toLowerCase().contains(q)) filteredApps.add(app);
+            } else if ("All".equals(selectedCategory) || selectedCategory.equals(app.category)) {
+                filteredApps.add(app);
+            }
+        }
+        if (drawerAdapter != null) drawerAdapter.notifyDataSetChanged();
+    }
+
+    private void setupDrawer() {
+        final PackageManager pm = getPackageManager();
         final GridView grid = findViewById(R.id.drawer_apps_grid);
+
+        // Category Chips
+        final LinearLayout catBar = findViewById(R.id.drawer_category_bar);
+        final List<Button> catBtns = new ArrayList<>();
+        for (final String cat : CATEGORIES) {
+            Button b = new Button(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+            lp.setMarginEnd(dp(6));
+            b.setLayoutParams(lp);
+            b.setText(cat);
+            b.setTextSize(11f);
+            b.setAllCaps(false);
+            b.setPadding(dp(12), 0, dp(12), 0);
+            b.setBackgroundResource("All".equals(cat) ? R.drawable.btn_mint_bg : R.drawable.btn_outline_bg);
+            b.setTextColor("All".equals(cat) ? Color.parseColor("#064E3B") : Color.parseColor("#D1D5DB"));
+            b.setOnClickListener(v -> {
+                selectedCategory = cat;
+                for (Button cb : catBtns) {
+                    boolean act = cb.getText().toString().equals(cat);
+                    cb.setBackgroundResource(act ? R.drawable.btn_mint_bg : R.drawable.btn_outline_bg);
+                    cb.setTextColor(act ? Color.parseColor("#064E3B") : Color.parseColor("#D1D5DB"));
+                }
+                filterDrawerApps(((EditText) findViewById(R.id.drawer_search_input)).getText().toString());
+            });
+            catBtns.add(b);
+            catBar.addView(b);
+        }
+
         drawerAdapter = new BaseAdapter() {
             @Override public int getCount() { return filteredApps.size(); }
             @Override public Object getItem(int pos) { return filteredApps.get(pos); }
@@ -350,7 +556,12 @@ public class EmeraldHomeActivity extends Activity {
                 TextView tv = v.findViewById(R.id.drawer_card_label);
                 AppEntry app = filteredApps.get(pos);
                 tv.setText(app.label);
-                bindLinesIcon(pm, iv, app.pkg);
+                try {
+                    iv.clearColorFilter();
+                    iv.setImageDrawable(pm.getApplicationIcon(app.pkg));
+                } catch (Exception e) {
+                    IconRenderer.bindIcon(EmeraldHomeActivity.this, pm, iv, app.pkg, app.label);
+                }
                 return v;
             }
         };
@@ -359,14 +570,37 @@ public class EmeraldHomeActivity extends Activity {
             launchPackage(filteredApps.get(pos).pkg);
             closeDrawer();
         });
+        grid.setOnItemLongClickListener((p, v, pos, id) -> {
+            final AppEntry app = filteredApps.get(pos);
+            boolean isHidden = PrefsManager.getHiddenApps(this).contains(app.pkg);
+            String hideLabel = isHidden ? "Unhide App" : "Hide App from Drawer";
+            new AlertDialog.Builder(this)
+                .setTitle(app.label)
+                .setItems(new String[] { "Add to Sliding Deck", hideLabel }, (d, which) -> {
+                    if (which == 0) {
+                        List<String> dock = PrefsManager.getDockApps(this);
+                        if (!dock.contains(app.pkg)) {
+                            dock.add(app.pkg);
+                            PrefsManager.saveDockApps(this, dock);
+                            applyAllPreferences();
+                        }
+                        Toast.makeText(this, "Added " + app.label + " to Sliding Deck", Toast.LENGTH_SHORT).show();
+                    } else {
+                        PrefsManager.setAppHidden(this, app.pkg, !isHidden);
+                        filterDrawerApps(((EditText) findViewById(R.id.drawer_search_input)).getText().toString());
+                        Toast.makeText(this, isHidden ? "App unhidden" : "Hidden (type name in Search to launch)", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
+            return true;
+        });
 
-        // Niagara-style A-Z Touch-Drag Alphabet Rail
+        // A-Z Slider with Floating Mint Letter Bubble
         LinearLayout azRail = findViewById(R.id.drawer_az_rail);
         final String alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         for (int i = 0; i < alpha.length(); i++) {
             TextView tv = new TextView(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-            tv.setLayoutParams(lp);
+            tv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             tv.setGravity(Gravity.CENTER);
             tv.setText(String.valueOf(alpha.charAt(i)));
             tv.setTextSize(9.5f);
@@ -374,30 +608,33 @@ public class EmeraldHomeActivity extends Activity {
             azRail.addView(tv);
         }
         azRail.setOnTouchListener((v, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_MOVE) {
+            int act = event.getAction();
+            if (act == MotionEvent.ACTION_DOWN || act == MotionEvent.ACTION_MOVE) {
                 float ratio = Math.max(0f, Math.min(0.999f, event.getY() / Math.max(1, v.getHeight())));
                 char target = alpha.charAt((int) (ratio * alpha.length()));
+                azBubble.setText(String.valueOf(target));
+                azBubble.setVisibility(View.VISIBLE);
                 for (int i = 0; i < filteredApps.size(); i++) {
                     String lbl = filteredApps.get(i).label.toUpperCase();
                     if (!lbl.isEmpty() && lbl.charAt(0) >= target) {
-                        grid.smoothScrollToPositionFromTop(i, 0, 80);
+                        grid.smoothScrollToPositionFromTop(i, 0, 60);
                         break;
                     }
                 }
+            } else if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                azBubble.setVisibility(View.GONE);
             }
             return true;
         });
+
+        // Drag handle to pull down & close
+        findViewById(R.id.drawer_drag_handle).setOnClickListener(v -> closeDrawer());
 
         EditText search = findViewById(R.id.drawer_search_input);
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
-                String q = s.toString().trim().toLowerCase();
-                filteredApps.clear();
-                for (AppEntry app : allApps) {
-                    if (q.isEmpty() || app.label.toLowerCase().contains(q)) filteredApps.add(app);
-                }
-                drawerAdapter.notifyDataSetChanged();
+                filterDrawerApps(s.toString());
             }
             @Override public void afterTextChanged(Editable s) {}
         });
@@ -413,15 +650,16 @@ public class EmeraldHomeActivity extends Activity {
         if (shadeOpen) toggleShade(false);
         drawerOpen = true;
         drawerOverlay.setAlpha(0f);
-        drawerOverlay.setTranslationY(dp(60));
+        drawerOverlay.setTranslationY(dp(80));
         drawerOverlay.setVisibility(View.VISIBLE);
-        drawerOverlay.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(new DecelerateInterpolator()).start();
+        drawerOverlay.animate().alpha(1f).translationY(0f).setDuration(240).setInterpolator(new DecelerateInterpolator()).start();
     }
 
     private void closeDrawer() {
         drawerOpen = false;
+        azBubble.setVisibility(View.GONE);
         ((EditText) findViewById(R.id.drawer_search_input)).setText("");
-        drawerOverlay.animate().alpha(0f).translationY(dp(60)).setDuration(170)
+        drawerOverlay.animate().alpha(0f).translationY(dp(80)).setDuration(180)
             .withEndAction(() -> drawerOverlay.setVisibility(View.GONE)).start();
     }
 
@@ -443,24 +681,6 @@ public class EmeraldHomeActivity extends Activity {
                 startActivity(target);
             }
         });
-    }
-
-    private void bindLinesIcon(PackageManager pm, ImageView iv, String pkg) {
-        int customRes = IconRegistry.getDrawableForPackage(pkg);
-        if (customRes != 0) {
-            iv.clearColorFilter();
-            iv.setImageResource(customRes);
-        } else {
-            try {
-                Drawable d = pm.getApplicationIcon(pkg);
-                ColorMatrix cm = new ColorMatrix();
-                cm.setSaturation(0f);
-                iv.setColorFilter(new ColorMatrixColorFilter(cm));
-                iv.setImageDrawable(d);
-            } catch (PackageManager.NameNotFoundException e) {
-                iv.setImageResource(R.drawable.ic_launcher);
-            }
-        }
     }
 
     private void launchPackage(String pkg) {
