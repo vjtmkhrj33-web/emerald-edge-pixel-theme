@@ -74,10 +74,10 @@ public class EmeraldLiveWallpaperService extends WallpaperService {
         }
 
         private void reloadPrefsAndBg() {
-            SharedPreferences sp = getSharedPreferences(VerticalDockWidgetProvider.PREFS, MODE_PRIVATE);
-            effectType = sp.getInt(KEY_LIVE_EFFECT, 0);
-            bokehEnabled = sp.getBoolean(KEY_LIVE_BOKEH, true);
-            wallMode = sp.getInt(KEY_LIVE_WALL_MODE, 0);
+            SharedPreferences sp = PrefsManager.sp(EmeraldLiveWallpaperService.this);
+            effectType = sp.getInt(PrefsManager.KEY_LIVE_EFFECT, 0);
+            bokehEnabled = sp.getBoolean(PrefsManager.KEY_LIVE_BOKEH, true);
+            wallMode = sp.getInt(PrefsManager.KEY_WALL_MODE, 0);
             loadBackgroundBitmap();
         }
 
@@ -247,6 +247,8 @@ public class EmeraldLiveWallpaperService extends WallpaperService {
                         }
                         break;
 
+                    case 6: // Off
+                        break;
                     default: // 0: Realistic Rain
                         paint.setStyle(Paint.Style.STROKE);
                         paint.setStrokeWidth(2.2f);

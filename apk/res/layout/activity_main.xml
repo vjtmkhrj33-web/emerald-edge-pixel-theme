@@ -1,625 +1,526 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="#020805"
-    android:fillViewport="true">
+    android:padding="18dp">
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="EMERALD OS v8.0"
+        android:textColor="#A7F3D0"
+        android:textSize="11sp"
+        android:letterSpacing="0.18"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Emerald OS Studio"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:fontFamily="sans-serif-medium" />
+
+    <!-- 4-Tab Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="40dp"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="EMERALD EDGE v7.0"
-            android:textColor="#A7F3D0"
+        <Button
+            android:id="@+id/tab_look"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/btn_mint_bg"
+            android:text="Look &amp; FX"
+            android:textColor="#064E3B"
             android:textSize="12sp"
-            android:letterSpacing="0.18"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textAllCaps="false" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Standalone Custom Launcher &amp; Live Studio"
-            android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:fontFamily="sans-serif-medium" />
+        <Button
+            android:id="@+id/tab_layout"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/btn_outline_bg"
+            android:text="Layout"
+            android:textColor="#D1D5DB"
+            android:textSize="12sp"
+            android:textAllCaps="false" />
 
-        <!-- Standalone Launcher Activation Card -->
-        <LinearLayout
+        <Button
+            android:id="@+id/tab_widgets"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/btn_outline_bg"
+            android:text="Widgets"
+            android:textColor="#D1D5DB"
+            android:textSize="12sp"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/tab_gestures"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/btn_outline_bg"
+            android:text="Gestures"
+            android:textColor="#D1D5DB"
+            android:textSize="12sp"
+            android:textAllCaps="false" />
+    </LinearLayout>
+
+    <!-- Scrollable Tab Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="14dp"
+        android:fillViewport="true">
+
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
+            android:layout_height="wrap_content">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Standalone Home Launcher"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="All-in-one: 60fps Live FX wallpaper, Tap-to-Slide Shade, and Swipe-Up Frosted Glass App Drawer. No Nova or third-party widgets needed."
-                android:textColor="#9CA3AF"
-                android:textSize="12sp" />
-
+            <!-- TAB 1: LOOK & FX -->
             <LinearLayout
+                android:id="@+id/pane_look"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:background="@drawable/card_dark_bg"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/txt_live_effect"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Live Effect: Rain"
+                    android:textColor="#A7F3D0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_set_default_home"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
+                    android:id="@+id/btn_pick_live_effect"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Choose Live Effect (Rain, Snow, Drops...)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <CheckBox
+                    android:id="@+id/chk_live_bokeh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Soft emerald bokeh glow"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp"
+                    android:buttonTint="#A7F3D0" />
+
+                <TextView
+                    android:id="@+id/txt_accent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Accent Color: Mint"
+                    android:textColor="#A7F3D0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_pick_accent"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Choose Accent Color"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Wallpaper Background (Live FX stays active)"
+                    android:textColor="#A7F3D0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_pick_custom_wall"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/btn_mint_bg"
-                    android:text="Set as Home App"
+                    android:text="Pick Any Wallpaper from Gallery"
                     android:textColor="#064E3B"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:textAllCaps="false" />
 
-                <Button
-                    android:id="@+id/btn_launch_home"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="Open Home Screen"
-                    android:textColor="#A7F3D0"
-                    android:textSize="13sp"
-                    android:textAllCaps="false" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_wall_fern"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/btn_outline_bg"
+                        android:text="Emerald Fern"
+                        android:textColor="#A7F3D0"
+                        android:textSize="13sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/btn_wall_oled"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/btn_outline_bg"
+                        android:text="Pure OLED Black"
+                        android:textColor="#D1D5DB"
+                        android:textSize="13sp"
+                        android:textAllCaps="false" />
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- Slide-Out Shade Studio Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Slide-Out Shade (Tap / Gesture)"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Keep your home screen 100% pure wallpaper. Set a Nova Gesture (e.g. Double Tap or Swipe) to open Emerald Shade — tap outside to hide it back."
-                android:textColor="#9CA3AF"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/txt_shade_style"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Style: Frosted Glass"
-                android:textColor="#E5E7EB"
-                android:textSize="13sp" />
-
-            <CheckBox
-                android:id="@+id/chk_shade_right"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Slide in from Right edge (unchecked = Left)"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp"
-                android:buttonTint="#A7F3D0" />
-
+            <!-- TAB 2: LAYOUT & DOCK -->
             <LinearLayout
+                android:id="@+id/pane_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:background="@drawable/card_dark_bg"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txt_dock_mode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Dock Mode: Tap-to-Slide Shade"
+                    android:textColor="#A7F3D0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_pick_dock_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Choose Dock Mode (Shade / Bottom / Rail)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <TextView
+                    android:id="@+id/txt_shade_style"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Shade Style: Frosted Glass"
+                    android:textColor="#A7F3D0"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/btn_pick_shade_style"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="6dp"
                     android:background="@drawable/btn_outline_bg"
-                    android:text="Choose Shade Style"
-                    android:textColor="#A7F3D0"
+                    android:text="Choose Shade Glass Style"
+                    android:textColor="#FFFFFF"
                     android:textSize="13sp"
                     android:textAllCaps="false" />
 
+                <CheckBox
+                    android:id="@+id/chk_shade_right"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Slide Shade from Right edge"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp"
+                    android:buttonTint="#A7F3D0" />
+
+                <CheckBox
+                    android:id="@+id/chk_show_labels"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show app names in Shade"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp"
+                    android:buttonTint="#A7F3D0" />
+
+                <TextView
+                    android:id="@+id/txt_icon_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Icon Size: 38 dp"
+                    android:textColor="#E5E7EB"
+                    android:textSize="13sp" />
+
+                <SeekBar
+                    android:id="@+id/seek_icon_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="28"
+                    android:progress="10" />
+
                 <Button
-                    android:id="@+id/btn_preview_shade"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
+                    android:id="@+id/btn_manage_dock_apps"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="12dp"
                     android:background="@drawable/btn_mint_bg"
-                    android:text="Preview Shade"
+                    android:text="Manage Essential Apps (Add / Remove / Order)"
                     android:textColor="#064E3B"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:textAllCaps="false" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btn_pin_shade_trigger"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/btn_outline_bg"
-                android:text="+ Pin 1x1 Shade Trigger Button to Home"
-                android:textColor="#A7F3D0"
-                android:textSize="13sp"
-                android:textAllCaps="false" />
-        </LinearLayout>
-
-        <!-- 1-Tap Apply & Pin Hub -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Apply Theme to Nova Home"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Tap below to apply the icon pack and pin each widget directly onto your Nova home screen. (In Nova → Icon style, turn OFF 'Reshape legacy icons' for pure transparent Lines icons.)"
-                android:textColor="#9CA3AF"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btn_apply_nova_icons"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/btn_mint_bg"
-                android:text="1. Apply Icon Pack in Nova"
-                android:textColor="#064E3B"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textAllCaps="false" />
-
+            <!-- TAB 3: WIDGETS -->
             <LinearLayout
+                android:id="@+id/pane_widgets"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:background="@drawable/card_dark_bg"
+                android:padding="16dp"
+                android:visibility="gone">
 
-                <Button
-                    android:id="@+id/btn_pin_dock"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="+ Vertical Dock"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Home Screen Widgets"
                     android:textColor="#A7F3D0"
-                    android:textSize="12sp"
-                    android:textAllCaps="false" />
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btn_pin_search"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="+ Vertical Search"
-                    android:textColor="#A7F3D0"
-                    android:textSize="12sp"
-                    android:textAllCaps="false" />
+                <CheckBox
+                    android:id="@+id/chk_w_clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Show Clock &amp; Date Widget"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:buttonTint="#A7F3D0" />
 
-                <Button
-                    android:id="@+id/btn_pin_clock"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="+ Clock"
-                    android:textColor="#A7F3D0"
-                    android:textSize="12sp"
-                    android:textAllCaps="false" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Vertical Dock Configurator Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Scrollable Vertical Dock"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txt_icon_size"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Dock Icon Size: 38 dp"
-                android:textColor="#E5E7EB"
-                android:textSize="13sp" />
-
-            <SeekBar
-                android:id="@+id/seek_icon_size"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:max="28"
-                android:progress="10" />
-
-            <CheckBox
-                android:id="@+id/chk_dock_pill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Frosted dark pill background behind dock"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp"
-                android:buttonTint="#A7F3D0" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_pick_dock_apps"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="Select Dock Apps"
-                    android:textColor="#A7F3D0"
+                <CheckBox
+                    android:id="@+id/chk_w_clock_stacked"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Use Stacked Two-Tone Clock (HH / mm)"
+                    android:textColor="#D1D5DB"
                     android:textSize="13sp"
-                    android:textAllCaps="false" />
+                    android:buttonTint="#A7F3D0" />
 
-                <Button
-                    android:id="@+id/btn_apply_dock"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/btn_mint_bg"
-                    android:text="Save &amp; Apply Dock"
-                    android:textColor="#064E3B"
+                <CheckBox
+                    android:id="@+id/chk_w_battery"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show Live Battery &amp; Device Pill"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:buttonTint="#A7F3D0" />
+
+                <CheckBox
+                    android:id="@+id/chk_w_search"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show Frosted Search Pill (G, Mic, Gemini, Lens)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:buttonTint="#A7F3D0" />
+
+                <CheckBox
+                    android:id="@+id/chk_w_quote"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show Custom Quote Glass Card"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:buttonTint="#A7F3D0" />
+
+                <EditText
+                    android:id="@+id/edt_quote_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Type your personal quote or note..."
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6B7280"
                     android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Vertical Search Bar Configurator Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Vertical Persistent Search Bar"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <CheckBox
-                android:id="@+id/chk_search_gemini"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Show Gemini / AI button"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp"
-                android:buttonTint="#A7F3D0" />
-
-            <CheckBox
-                android:id="@+id/chk_search_play"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Show Play Store shortcut"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp"
-                android:buttonTint="#A7F3D0" />
-
-            <Button
-                android:id="@+id/btn_apply_search"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/btn_outline_bg"
-                android:text="Save &amp; Apply Search Widget"
-                android:textColor="#A7F3D0"
-                android:textSize="13sp"
-                android:textAllCaps="false" />
-        </LinearLayout>
-
-        <!-- Clock Widget Quote Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Clock Widget Quote (Optional)"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/edt_clock_quote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="Leave blank for clean clock + date only"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#6B7280"
-                android:textSize="13sp"
-                android:background="@drawable/btn_outline_bg"
-                android:padding="12dp"
-                android:singleLine="true" />
-
-            <Button
-                android:id="@+id/btn_apply_clock_quote"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/btn_outline_bg"
-                android:text="Save &amp; Apply Clock Widget"
-                android:textColor="#A7F3D0"
-                android:textSize="13sp"
-                android:textAllCaps="false" />
-        </LinearLayout>
-
-        <!-- Wallpapers Studio Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Wallpapers Studio"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="140dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/wall_home" />
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="140dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/wall_lock" />
+                    android:background="@drawable/btn_outline_bg"
+                    android:padding="12dp"
+                    android:singleLine="true" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btn_pick_custom_wall"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/btn_mint_bg"
-                android:text="Pick Any Wallpaper from Gallery"
-                android:textColor="#064E3B"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textAllCaps="false" />
-
+            <!-- TAB 4: GESTURES & BACKUP -->
             <LinearLayout
+                android:id="@+id/pane_gestures"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:background="@drawable/card_dark_bg"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Home Screen Gestures"
+                    android:textColor="#A7F3D0"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_apply_home"
-                    android:layout_width="0dp"
+                    android:id="@+id/btn_g_tap"
+                    android:layout_width="match_parent"
                     android:layout_height="42dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginTop="10dp"
                     android:background="@drawable/btn_outline_bg"
-                    android:text="Apply Fern Home"
-                    android:textColor="#A7F3D0"
-                    android:textSize="13sp"
-                    android:textAllCaps="false" />
-
-                <Button
-                    android:id="@+id/btn_apply_both"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="5dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="Apply Home+Lock"
-                    android:textColor="#A7F3D0"
-                    android:textSize="13sp"
-                    android:textAllCaps="false" />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btn_apply_oled"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/btn_outline_bg"
-                android:text="Pure OLED Black (#000000) Home"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp"
-                android:textAllCaps="false" />
-
-            <TextView
-                android:id="@+id/txt_live_effect"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Live Theme Effect: Rain"
-                android:textColor="#E5E7EB"
-                android:textSize="13sp" />
-
-            <Button
-                android:id="@+id/btn_pick_live_effect"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/btn_outline_bg"
-                android:text="Choose Live Effect (Rain, Snow, Drops...)"
-                android:textColor="#A7F3D0"
-                android:textSize="13sp"
-                android:textAllCaps="false" />
-
-            <CheckBox
-                android:id="@+id/chk_live_bokeh"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Soft emerald bokeh glow"
-                android:textColor="#D1D5DB"
-                android:textSize="13sp"
-                android:buttonTint="#A7F3D0" />
-
-            <Button
-                android:id="@+id/btn_set_live_rain"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/btn_mint_bg"
-                android:text="Activate Live Theme Wallpaper"
-                android:textColor="#064E3B"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textAllCaps="false" />
-        </LinearLayout>
-
-        <!-- Muviz Edge, OneStyle Widgets & Nova Hub Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical"
-            android:background="@drawable/card_dark_bg"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Muviz AOD, OneStyle &amp; Nova"
-                android:textColor="#A7F3D0"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_open_muviz"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="5dp"
-                    android:background="@drawable/btn_outline_bg"
-                    android:text="Muviz Edge"
+                    android:text="Single Tap: Toggle Shade"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"
                     android:textAllCaps="false" />
 
                 <Button
-                    android:id="@+id/btn_open_onestyle"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="5dp"
+                    android:id="@+id/btn_g_double"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/btn_outline_bg"
-                    android:text="OneStyle Widgets"
+                    android:text="Double Tap: App Drawer"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"
                     android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_g_up"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Swipe Up: App Drawer"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_g_down"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Swipe Down: Notifications"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_g_long"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Long Press: Open Studio"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_export_backup"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/btn_outline_bg"
+                        android:text="Copy Backup JSON"
+                        android:textColor="#A7F3D0"
+                        android:textSize="12sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/btn_import_backup"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/btn_outline_bg"
+                        android:text="Restore Backup"
+                        android:textColor="#A7F3D0"
+                        android:textSize="12sp"
+                        android:textAllCaps="false" />
+                </LinearLayout>
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btn_open_nova"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/btn_outline_bg"
-                android:text="Open Nova Launcher"
-                android:textColor="#A7F3D0"
-                android:textSize="13sp"
-                android:textAllCaps="false" />
-        </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
 
+    <!-- Sticky Bottom Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_set_default_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/btn_outline_bg"
+            android:text="Set as Home App"
+            android:textColor="#A7F3D0"
+            android:textSize="13sp"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btn_apply_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/btn_mint_bg"
+            android:text="Apply &amp; Open Home"
+            android:textColor="#064E3B"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textAllCaps="false" />
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

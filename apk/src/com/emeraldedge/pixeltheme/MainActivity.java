@@ -2,9 +2,8 @@ package com.emeraldedge.pixeltheme;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.WallpaperManager;
-import android.appwidget.AppWidgetManager;
-import android.content.ComponentName;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -15,12 +14,15 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,205 +34,224 @@ public class MainActivity extends Activity {
 
     private static final int REQ_PICK_WALLPAPER = 401;
     private SharedPreferences sp;
-    private int currentIconDp = 38;
+
+    private final String[] effectNames = { "Rain", "Snow", "Water Drops", "Emerald Fireflies", "Digital Pulse", "OLED Starfield", "Off (Static)" };
+    private final String[] accentNames = { "Mint (#A7F3D0)", "Pure White (#FFFFFF)", "Ice Blue (#BAE6FD)", "Amber (#FDE68A)", "Coral (#FDA4AF)" };
+    private final String[] dockModes = { "Tap-to-Slide Shade", "Bottom Glass Dock", "Right Vertical Rail", "Hidden" };
+    private final String[] shadeNames = { "Frosted Glass", "Obsidian OLED", "Floating Glass Card", "Minimalist Clear" };
+    private final String[] gestureActions = { "Toggle Shade", "Open App Drawer", "Global Search", "Notifications", "Open Studio", "None" };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        sp = getSharedPreferences(VerticalDockWidgetProvider.PREFS, MODE_PRIVATE);
+        sp = PrefsManager.sp(this);
 
-        // Standalone Home Launcher Controls
+        setupTabs();
+        setupLookTab();
+        setupLayoutTab();
+        setupWidgetsTab();
+        setupGesturesTab();
+
         findViewById(R.id.btn_set_default_home).setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
             } catch (Exception e) {
-                Toast.makeText(this, "Settings → Apps → Default apps → Home app → Emerald Edge Home", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Settings → Apps → Default apps → Home app → Emerald OS", Toast.LENGTH_LONG).show();
             }
         });
-        findViewById(R.id.btn_launch_home).setOnClickListener(v ->
-            startActivity(new Intent(this, EmeraldHomeActivity.class)));
 
-        // Slide-Out Shade Studio
-        String[] shadeNames = new String[] { "Frosted Glass", "Obsidian OLED", "Floating Glass Card", "Minimalist Clear" };
-        TextView txtShadeStyle = findViewById(R.id.txt_shade_style);
-        CheckBox chkShadeRight = findViewById(R.id.chk_shade_right);
-        int curStyle = sp.getInt(ShadeDrawerActivity.KEY_SHADE_STYLE, 0);
-        txtShadeStyle.setText("Style: " + shadeNames[Math.max(0, Math.min(3, curStyle))]);
-        chkShadeRight.setChecked(sp.getBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, true));
-        chkShadeRight.setOnCheckedChangeListener((btn, isChecked) ->
-            sp.edit().putBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, isChecked).apply());
+        findViewById(R.id.btn_apply_home).setOnClickListener(v -> {
+            EditText edtQuote = findViewById(R.id.edt_quote_text);
+            sp.edit().putString(PrefsManager.KEY_QUOTE_TEXT, edtQuote.getText().toString().trim()).apply();
+            startActivity(new Intent(this, EmeraldHomeActivity.class));
+        });
+    }
 
-        findViewById(R.id.btn_pick_shade_style).setOnClickListener(v ->
+    private void setupTabs() {
+        final Button[] tabs = {
+            findViewById(R.id.tab_look),
+            findViewById(R.id.tab_layout),
+            findViewById(R.id.tab_widgets),
+            findViewById(R.id.tab_gestures),
+        };
+        final View[] panes = {
+            findViewById(R.id.pane_look),
+            findViewById(R.id.pane_layout),
+            findViewById(R.id.pane_widgets),
+            findViewById(R.id.pane_gestures),
+        };
+        for (int i = 0; i < tabs.length; i++) {
+            final int idx = i;
+            tabs[i].setOnClickListener(v -> {
+                for (int j = 0; j < tabs.length; j++) {
+                    boolean active = (j == idx);
+                    panes[j].setVisibility(active ? View.VISIBLE : View.GONE);
+                    tabs[j].setBackgroundResource(active ? R.drawable.btn_mint_bg : R.drawable.btn_outline_bg);
+                    tabs[j].setTextColor(active ? Color.parseColor("#064E3B") : Color.parseColor("#D1D5DB"));
+                }
+            });
+        }
+    }
+
+    private void setupLookTab() {
+        TextView txtEffect = findViewById(R.id.txt_live_effect);
+        int curEf = Math.max(0, Math.min(effectNames.length - 1, sp.getInt(PrefsManager.KEY_LIVE_EFFECT, 0)));
+        txtEffect.setText("Live Effect: " + effectNames[curEf]);
+        findViewById(R.id.btn_pick_live_effect).setOnClickListener(v ->
             new AlertDialog.Builder(this)
-                .setTitle("Choose Shade Style")
-                .setItems(shadeNames, (dlg, which) -> {
-                    sp.edit().putInt(ShadeDrawerActivity.KEY_SHADE_STYLE, which).apply();
-                    txtShadeStyle.setText("Style: " + shadeNames[which]);
+                .setTitle("Live FX Buffet")
+                .setItems(effectNames, (d, w) -> {
+                    sp.edit().putInt(PrefsManager.KEY_LIVE_EFFECT, w).apply();
+                    txtEffect.setText("Live Effect: " + effectNames[w]);
                 })
                 .show());
 
-        findViewById(R.id.btn_preview_shade).setOnClickListener(v -> {
-            sp.edit().putBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, chkShadeRight.isChecked()).apply();
-            startActivity(new Intent(this, ShadeDrawerActivity.class));
-        });
-        findViewById(R.id.btn_pin_shade_trigger).setOnClickListener(v ->
-            pinWidget(ShadeTriggerWidgetProvider.class, "Emerald Shade + Button"));
+        CheckBox chkBokeh = findViewById(R.id.chk_live_bokeh);
+        chkBokeh.setChecked(sp.getBoolean(PrefsManager.KEY_LIVE_BOKEH, true));
+        chkBokeh.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(PrefsManager.KEY_LIVE_BOKEH, c).apply());
 
-        // 1-Tap Apply & Pin Hub
-        findViewById(R.id.btn_apply_nova_icons).setOnClickListener(v -> applyIconPackInNova());
-        findViewById(R.id.btn_pin_dock).setOnClickListener(v -> pinWidget(VerticalDockWidgetProvider.class, "Vertical Dock"));
-        findViewById(R.id.btn_pin_search).setOnClickListener(v -> pinWidget(VerticalSearchWidgetProvider.class, "Vertical Search"));
-        findViewById(R.id.btn_pin_clock).setOnClickListener(v -> pinWidget(EmeraldEdgeWidgetProvider.class, "Emerald Edge Clock"));
+        TextView txtAccent = findViewById(R.id.txt_accent);
+        int curAcc = Math.max(0, Math.min(accentNames.length - 1, sp.getInt(PrefsManager.KEY_ACCENT_INDEX, 0)));
+        txtAccent.setText("Accent Color: " + accentNames[curAcc]);
+        findViewById(R.id.btn_pick_accent).setOnClickListener(v ->
+            new AlertDialog.Builder(this)
+                .setTitle("Accent Color")
+                .setItems(accentNames, (d, w) -> {
+                    sp.edit().putInt(PrefsManager.KEY_ACCENT_INDEX, w).apply();
+                    txtAccent.setText("Accent Color: " + accentNames[w]);
+                })
+                .show());
 
-        // Dock Controls
-        TextView txtIconSize = findViewById(R.id.txt_icon_size);
-        SeekBar seekIconSize = findViewById(R.id.seek_icon_size);
-        CheckBox chkDockPill = findViewById(R.id.chk_dock_pill);
-        Button btnPickApps = findViewById(R.id.btn_pick_dock_apps);
-        Button btnApplyDock = findViewById(R.id.btn_apply_dock);
-
-        currentIconDp = sp.getInt(VerticalDockWidgetProvider.KEY_DOCK_ICON_DP, 38);
-        seekIconSize.setProgress(Math.max(0, Math.min(28, currentIconDp - 28)));
-        txtIconSize.setText("Dock Icon Size: " + currentIconDp + " dp");
-        chkDockPill.setChecked(sp.getBoolean(VerticalDockWidgetProvider.KEY_DOCK_PILL_BG, false));
-
-        seekIconSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
-                currentIconDp = 28 + progress;
-                txtIconSize.setText("Dock Icon Size: " + currentIconDp + " dp");
-            }
-            @Override public void onStartTrackingTouch(SeekBar sb) {}
-            @Override public void onStopTrackingTouch(SeekBar sb) {}
-        });
-
-        btnPickApps.setOnClickListener(v -> showAppPickerDialog());
-        btnApplyDock.setOnClickListener(v -> {
-            sp.edit()
-                .putInt(VerticalDockWidgetProvider.KEY_DOCK_ICON_DP, currentIconDp)
-                .putBoolean(VerticalDockWidgetProvider.KEY_DOCK_PILL_BG, chkDockPill.isChecked())
-                .apply();
-            VerticalDockWidgetProvider.refreshAll(this);
-            Toast.makeText(this, "Vertical Dock saved & applied!", Toast.LENGTH_SHORT).show();
-        });
-
-        // Search Bar Controls
-        CheckBox chkGemini = findViewById(R.id.chk_search_gemini);
-        CheckBox chkPlay = findViewById(R.id.chk_search_play);
-        Button btnApplySearch = findViewById(R.id.btn_apply_search);
-
-        chkGemini.setChecked(sp.getBoolean(VerticalSearchWidgetProvider.KEY_SEARCH_SHOW_GEMINI, true));
-        chkPlay.setChecked(sp.getBoolean(VerticalSearchWidgetProvider.KEY_SEARCH_SHOW_PLAY, true));
-
-        btnApplySearch.setOnClickListener(v -> {
-            sp.edit()
-                .putBoolean(VerticalSearchWidgetProvider.KEY_SEARCH_SHOW_GEMINI, chkGemini.isChecked())
-                .putBoolean(VerticalSearchWidgetProvider.KEY_SEARCH_SHOW_PLAY, chkPlay.isChecked())
-                .apply();
-            VerticalSearchWidgetProvider.refreshAll(this);
-            Toast.makeText(this, "Vertical Search saved & applied!", Toast.LENGTH_SHORT).show();
-        });
-
-        // Clock Quote Controls
-        EditText edtQuote = findViewById(R.id.edt_clock_quote);
-        edtQuote.setText(sp.getString(EmeraldEdgeWidgetProvider.KEY_CLOCK_QUOTE, ""));
-        findViewById(R.id.btn_apply_clock_quote).setOnClickListener(v -> {
-            sp.edit()
-                .putString(EmeraldEdgeWidgetProvider.KEY_CLOCK_QUOTE, edtQuote.getText().toString().trim())
-                .apply();
-            EmeraldEdgeWidgetProvider.refreshAll(this);
-            Toast.makeText(this, "Clock widget updated!", Toast.LENGTH_SHORT).show();
-        });
-
-        // Wallpapers Studio
         findViewById(R.id.btn_pick_custom_wall).setOnClickListener(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             pick.addCategory(Intent.CATEGORY_OPENABLE);
             pick.setType("image/*");
             startActivityForResult(pick, REQ_PICK_WALLPAPER);
         });
-        findViewById(R.id.btn_apply_home).setOnClickListener(v ->
-            applyPresetWallpaper(WallpaperManager.FLAG_SYSTEM, false));
-        findViewById(R.id.btn_apply_both).setOnClickListener(v ->
-            applyPresetWallpaper(WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK, true));
-        findViewById(R.id.btn_apply_oled).setOnClickListener(v -> {
-            sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 1).apply();
-            applyOledBlack();
+        findViewById(R.id.btn_wall_fern).setOnClickListener(v -> {
+            sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 0).apply();
+            Toast.makeText(this, "Wallpaper set to Emerald Fern", Toast.LENGTH_SHORT).show();
         });
+        findViewById(R.id.btn_wall_oled).setOnClickListener(v -> {
+            sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 1).apply();
+            Toast.makeText(this, "Wallpaper set to Pure OLED Black", Toast.LENGTH_SHORT).show();
+        });
+    }
 
-        // Live Theme Effect Buffet Controls
-        String[] effectNames = new String[] { "Rain", "Snow", "Water Drops", "Emerald Fireflies", "Digital Pulse", "OLED Starfield" };
-        TextView txtLiveEffect = findViewById(R.id.txt_live_effect);
-        int curEffect = sp.getInt(EmeraldLiveWallpaperService.KEY_LIVE_EFFECT, 0);
-        txtLiveEffect.setText("Live Theme Effect: " + effectNames[Math.max(0, Math.min(5, curEffect))]);
-
-        findViewById(R.id.btn_pick_live_effect).setOnClickListener(v ->
+    private void setupLayoutTab() {
+        TextView txtDock = findViewById(R.id.txt_dock_mode);
+        int curDock = Math.max(0, Math.min(dockModes.length - 1, sp.getInt(PrefsManager.KEY_DOCK_MODE, 0)));
+        txtDock.setText("Dock Mode: " + dockModes[curDock]);
+        findViewById(R.id.btn_pick_dock_mode).setOnClickListener(v ->
             new AlertDialog.Builder(this)
-                .setTitle("Live Theme Buffet")
-                .setItems(effectNames, (dlg, which) -> {
-                    sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_EFFECT, which).apply();
-                    txtLiveEffect.setText("Live Theme Effect: " + effectNames[which]);
-                    Toast.makeText(this, "Live effect set to " + effectNames[which], Toast.LENGTH_SHORT).show();
+                .setTitle("Choose Dock Mode")
+                .setItems(dockModes, (d, w) -> {
+                    sp.edit().putInt(PrefsManager.KEY_DOCK_MODE, w).apply();
+                    txtDock.setText("Dock Mode: " + dockModes[w]);
                 })
                 .show());
 
-        CheckBox chkBokeh = findViewById(R.id.chk_live_bokeh);
-        chkBokeh.setChecked(sp.getBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, true));
-        chkBokeh.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, c).apply());
+        TextView txtShade = findViewById(R.id.txt_shade_style);
+        int curShade = Math.max(0, Math.min(shadeNames.length - 1, sp.getInt(PrefsManager.KEY_SHADE_STYLE, 0)));
+        txtShade.setText("Shade Style: " + shadeNames[curShade]);
+        findViewById(R.id.btn_pick_shade_style).setOnClickListener(v ->
+            new AlertDialog.Builder(this)
+                .setTitle("Shade Glass Style")
+                .setItems(shadeNames, (d, w) -> {
+                    sp.edit().putInt(PrefsManager.KEY_SHADE_STYLE, w).apply();
+                    txtShade.setText("Shade Style: " + shadeNames[w]);
+                })
+                .show());
 
-        findViewById(R.id.btn_set_live_rain).setOnClickListener(v -> {
-            try {
-                Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
-                intent.putExtra(
-                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                    new ComponentName(this, EmeraldLiveWallpaperService.class)
-                );
-                startActivity(intent);
-            } catch (Exception e) {
-                Toast.makeText(this, "Open Wallpaper & style → Live wallpapers → Emerald Edge Live Rain", Toast.LENGTH_LONG).show();
+        CheckBox chkRight = findViewById(R.id.chk_shade_right);
+        chkRight.setChecked(sp.getBoolean(PrefsManager.KEY_SHADE_RIGHT, true));
+        chkRight.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(PrefsManager.KEY_SHADE_RIGHT, c).apply());
+
+        CheckBox chkLabels = findViewById(R.id.chk_show_labels);
+        chkLabels.setChecked(sp.getBoolean(PrefsManager.KEY_SHOW_LABELS, true));
+        chkLabels.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(PrefsManager.KEY_SHOW_LABELS, c).apply());
+
+        TextView txtSz = findViewById(R.id.txt_icon_size);
+        SeekBar seekSz = findViewById(R.id.seek_icon_size);
+        int dp = sp.getInt(PrefsManager.KEY_ICON_DP, 38);
+        seekSz.setProgress(Math.max(0, Math.min(28, dp - 28)));
+        txtSz.setText("Icon Size: " + dp + " dp");
+        seekSz.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                int v = 28 + progress;
+                txtSz.setText("Icon Size: " + v + " dp");
+                sp.edit().putInt(PrefsManager.KEY_ICON_DP, v).apply();
             }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
         });
 
-        // Ecosystem Launchers
-        findViewById(R.id.btn_open_muviz).setOnClickListener(v -> launchByKeyword("muviz", "Muviz Edge"));
-        findViewById(R.id.btn_open_onestyle).setOnClickListener(v -> launchByKeyword("onestyle", "OneStyle Widgets"));
-        findViewById(R.id.btn_open_nova).setOnClickListener(v -> {
-            Intent launch = getPackageManager().getLaunchIntentForPackage("com.teslacoilsw.launcher");
-            if (launch != null) startActivity(launch);
-            else Toast.makeText(this, "Nova Launcher not found", Toast.LENGTH_SHORT).show();
+        findViewById(R.id.btn_manage_dock_apps).setOnClickListener(v -> showAppManagerDialog());
+    }
+
+    private void setupWidgetsTab() {
+        bindCheck(R.id.chk_w_clock, PrefsManager.KEY_W_CLOCK, true);
+        bindCheck(R.id.chk_w_clock_stacked, PrefsManager.KEY_W_CLOCK_STACKED, false);
+        bindCheck(R.id.chk_w_battery, PrefsManager.KEY_W_BATTERY, true);
+        bindCheck(R.id.chk_w_search, PrefsManager.KEY_W_SEARCH, false);
+        bindCheck(R.id.chk_w_quote, PrefsManager.KEY_W_QUOTE, false);
+
+        EditText edtQuote = findViewById(R.id.edt_quote_text);
+        edtQuote.setText(sp.getString(PrefsManager.KEY_QUOTE_TEXT, ""));
+    }
+
+    private void bindCheck(int viewId, final String key, boolean def) {
+        CheckBox cb = findViewById(viewId);
+        cb.setChecked(sp.getBoolean(key, def));
+        cb.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(key, c).apply());
+    }
+
+    private void setupGesturesTab() {
+        bindGestureBtn(R.id.btn_g_tap, "Single Tap", PrefsManager.KEY_G_TAP, 0);
+        bindGestureBtn(R.id.btn_g_double, "Double Tap", PrefsManager.KEY_G_DOUBLE_TAP, 1);
+        bindGestureBtn(R.id.btn_g_up, "Swipe Up", PrefsManager.KEY_G_SWIPE_UP, 1);
+        bindGestureBtn(R.id.btn_g_down, "Swipe Down", PrefsManager.KEY_G_SWIPE_DOWN, 3);
+        bindGestureBtn(R.id.btn_g_long, "Long Press", PrefsManager.KEY_G_LONG_PRESS, 4);
+
+        findViewById(R.id.btn_export_backup).setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("EmeraldOS_Backup", PrefsManager.exportJson(this)));
+            Toast.makeText(this, "Setup JSON copied to clipboard!", Toast.LENGTH_SHORT).show();
+        });
+
+        findViewById(R.id.btn_import_backup).setOnClickListener(v -> {
+            final EditText input = new EditText(this);
+            input.setHint("Paste Emerald OS backup JSON...");
+            new AlertDialog.Builder(this)
+                .setTitle("Restore Backup")
+                .setView(input)
+                .setPositiveButton("Restore", (d, w) -> {
+                    if (PrefsManager.importJson(this, input.getText().toString())) {
+                        Toast.makeText(this, "Backup restored! Reopening Studio...", Toast.LENGTH_SHORT).show();
+                        recreate();
+                    } else {
+                        Toast.makeText(this, "Invalid JSON backup", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
         });
     }
 
-    private void applyIconPackInNova() {
-        try {
-            Intent intent = new Intent("com.teslacoilsw.launcher.APPLY_ICON_THEME");
-            intent.setPackage("com.teslacoilsw.launcher");
-            intent.putExtra("com.teslacoilsw.launcher.extra.ICON_THEME_PACKAGE", getPackageName());
-            intent.putExtra("com.teslacoilsw.launcher.extra.ICON_THEME_TYPE", "GO");
-            startActivity(intent);
-        } catch (Exception e) {
-            Toast.makeText(this, "Open Nova Settings → Look & feel → Icon style → Emerald Edge", Toast.LENGTH_LONG).show();
-            Intent launch = getPackageManager().getLaunchIntentForPackage("com.teslacoilsw.launcher");
-            if (launch != null) startActivity(launch);
-        }
-    }
-
-    private void pinWidget(Class<?> providerClass, String label) {
-        try {
-            AppWidgetManager mgr = AppWidgetManager.getInstance(this);
-            ComponentName provider = new ComponentName(this, providerClass);
-            if (mgr.isRequestPinAppWidgetSupported()) {
-                boolean ok = mgr.requestPinAppWidget(provider, null, null);
-                if (!ok) {
-                    Toast.makeText(this, "Long-press Nova home → Widgets → " + label, Toast.LENGTH_LONG).show();
-                }
-            } else {
-                Toast.makeText(this, "Long-press Nova home → Widgets → " + label, Toast.LENGTH_LONG).show();
-            }
-        } catch (Exception e) {
-            Toast.makeText(this, "Long-press Nova home → Widgets → " + label, Toast.LENGTH_LONG).show();
-        }
+    private void bindGestureBtn(int btnId, final String label, final String key, int def) {
+        final Button btn = findViewById(btnId);
+        int cur = Math.max(0, Math.min(gestureActions.length - 1, sp.getInt(key, def)));
+        btn.setText(label + ": " + gestureActions[cur]);
+        btn.setOnClickListener(v ->
+            new AlertDialog.Builder(this)
+                .setTitle(label + " Action")
+                .setItems(gestureActions, (d, w) -> {
+                    sp.edit().putInt(key, w).apply();
+                    btn.setText(label + ": " + gestureActions[w]);
+                })
+                .show());
     }
 
     @Override
@@ -238,129 +259,34 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_PICK_WALLPAPER && resultCode == RESULT_OK && data != null && data.getData() != null) {
             final Uri uri = data.getData();
-            String[] choices = new String[] {
-                "Home Screen Only (Keep Muviz Lock/AOD)",
-                "Lock Screen Only",
-                "Both Home & Lock Screen"
-            };
-            new AlertDialog.Builder(this)
-                .setTitle("Apply Custom Wallpaper")
-                .setItems(choices, (dlg, which) -> {
-                    int flags = which == 0 ? WallpaperManager.FLAG_SYSTEM
-                        : (which == 1 ? WallpaperManager.FLAG_LOCK
-                        : (WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK));
-                    applyCustomUriWallpaper(uri, flags);
-                })
-                .show();
+            new Thread(() -> {
+                try {
+                    BitmapFactory.Options bounds = new BitmapFactory.Options();
+                    bounds.inJustDecodeBounds = true;
+                    try (InputStream s1 = getContentResolver().openInputStream(uri)) {
+                        BitmapFactory.decodeStream(s1, null, bounds);
+                    }
+                    int sample = 1;
+                    while (bounds.outWidth / sample > 2688 || bounds.outHeight / sample > 4096) sample *= 2;
+                    BitmapFactory.Options opts = new BitmapFactory.Options();
+                    opts.inSampleSize = sample;
+                    Bitmap bmp;
+                    try (InputStream s2 = getContentResolver().openInputStream(uri)) {
+                        bmp = BitmapFactory.decodeStream(s2, null, opts);
+                    }
+                    if (bmp != null) {
+                        try (FileOutputStream fos = new FileOutputStream(new File(getFilesDir(), "live_custom_wall.jpg"))) {
+                            bmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                        }
+                        bmp.recycle();
+                        sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 2).apply();
+                        runOnUiThread(() -> Toast.makeText(this, "Custom wallpaper saved (Live FX active!)", Toast.LENGTH_SHORT).show());
+                    }
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            }).start();
         }
-    }
-
-    private void applyCustomUriWallpaper(Uri uri, int flags) {
-        new Thread(() -> {
-            try {
-                BitmapFactory.Options bounds = new BitmapFactory.Options();
-                bounds.inJustDecodeBounds = true;
-                try (InputStream s1 = getContentResolver().openInputStream(uri)) {
-                    BitmapFactory.decodeStream(s1, null, bounds);
-                }
-                int sample = 1;
-                while (bounds.outWidth / sample > 2688 || bounds.outHeight / sample > 4096) {
-                    sample *= 2;
-                }
-                BitmapFactory.Options opts = new BitmapFactory.Options();
-                opts.inSampleSize = sample;
-                Bitmap bmp;
-                try (InputStream s2 = getContentResolver().openInputStream(uri)) {
-                    bmp = BitmapFactory.decodeStream(s2, null, opts);
-                }
-                if (bmp == null) throw new IllegalStateException("Could not decode image");
-                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "live_custom_wall.jpg"))) {
-                    bmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
-                }
-                sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 2).apply();
-                WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
-                boolean liveActive = isOurLiveWallpaperActive(wm);
-                if (liveActive && (flags & WallpaperManager.FLAG_SYSTEM) != 0) {
-                    int lockOnly = flags & ~WallpaperManager.FLAG_SYSTEM;
-                    if (lockOnly != 0) wm.setBitmap(bmp, null, true, lockOnly);
-                } else {
-                    wm.setBitmap(bmp, null, true, flags);
-                }
-                bmp.recycle();
-                runOnUiThread(() -> Toast.makeText(this, liveActive ? "Live wallpaper background updated!" : "Custom wallpaper applied!", Toast.LENGTH_SHORT).show());
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-        }).start();
-    }
-
-    private boolean isOurLiveWallpaperActive(WallpaperManager wm) {
-        try {
-            return wm.getWallpaperInfo() != null &&
-                getPackageName().equals(wm.getWallpaperInfo().getPackageName());
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private void applyOledBlack() {
-        new Thread(() -> {
-            try {
-                WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
-                if (isOurLiveWallpaperActive(wm)) {
-                    runOnUiThread(() -> Toast.makeText(this, "Live theme updated to Pure OLED Black!", Toast.LENGTH_SHORT).show());
-                    return;
-                }
-                Bitmap oled = Bitmap.createBitmap(512, 1024, Bitmap.Config.ARGB_8888);
-                oled.eraseColor(Color.BLACK);
-                wm.setBitmap(oled, null, true, WallpaperManager.FLAG_SYSTEM);
-                oled.recycle();
-                runOnUiThread(() -> Toast.makeText(this, "Pure OLED Black applied to Home!", Toast.LENGTH_SHORT).show());
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-        }).start();
-    }
-
-    private void launchByKeyword(String keyword, String displayName) {
-        PackageManager pm = getPackageManager();
-        Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
-        mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-        for (ResolveInfo ri : pm.queryIntentActivities(mainIntent, 0)) {
-            String pkg = ri.activityInfo.packageName.toLowerCase();
-            String label = ri.loadLabel(pm).toString().toLowerCase();
-            if (pkg.contains(keyword) || label.contains(keyword)) {
-                Intent launch = pm.getLaunchIntentForPackage(ri.activityInfo.packageName);
-                if (launch != null) {
-                    startActivity(launch);
-                    return;
-                }
-            }
-        }
-        Toast.makeText(this, displayName + " not found", Toast.LENGTH_SHORT).show();
-    }
-
-    private List<String> getCurrentDockPackages() {
-        List<String> list = new ArrayList<>();
-        String saved = sp.getString(VerticalDockWidgetProvider.KEY_DOCK_APPS, "");
-        if (saved != null && !saved.trim().isEmpty()) {
-            for (String p : saved.split(",")) {
-                if (!p.trim().isEmpty()) list.add(p.trim());
-            }
-        } else {
-            list.addAll(VerticalDockService.getDefaultInstalledPackages(this));
-        }
-        return list;
-    }
-
-    private void saveDockPackages(List<String> list) {
-        StringBuilder sb = new StringBuilder();
-        for (String p : list) {
-            if (sb.length() > 0) sb.append(",");
-            sb.append(p);
-        }
-        sp.edit().putString(VerticalDockWidgetProvider.KEY_DOCK_APPS, sb.toString()).apply();
-        VerticalDockWidgetProvider.refreshAll(this);
     }
 
     private String getAppLabel(String pkg) {
@@ -372,32 +298,24 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showAppPickerDialog() {
-        final List<String> current = getCurrentDockPackages();
+    private void showAppManagerDialog() {
+        final List<String> current = PrefsManager.getDockApps(this);
         String[] items = new String[current.size()];
-        for (int i = 0; i < current.size(); i++) {
-            items[i] = (i + 1) + ". " + getAppLabel(current.get(i));
-        }
+        for (int i = 0; i < current.size(); i++) items[i] = (i + 1) + ". " + getAppLabel(current.get(i));
 
         new AlertDialog.Builder(this)
-            .setTitle("Dock Apps (Tap to Edit / Remove)")
+            .setTitle("Essential Apps (Tap to Edit / Remove)")
             .setItems(items, (dlg, index) -> {
                 String pkg = current.get(index);
-                String[] actions = new String[] { "Move Up", "Move Down", "Remove from Dock" };
+                String[] actions = { "Move Up", "Move Down", "Remove" };
                 new AlertDialog.Builder(this)
                     .setTitle(getAppLabel(pkg))
                     .setItems(actions, (d2, act) -> {
-                        if (act == 0 && index > 0) {
-                            Collections.swap(current, index, index - 1);
-                            saveDockPackages(current);
-                        } else if (act == 1 && index < current.size() - 1) {
-                            Collections.swap(current, index, index + 1);
-                            saveDockPackages(current);
-                        } else if (act == 2) {
-                            current.remove(index);
-                            saveDockPackages(current);
-                        }
-                        showAppPickerDialog();
+                        if (act == 0 && index > 0) Collections.swap(current, index, index - 1);
+                        else if (act == 1 && index < current.size() - 1) Collections.swap(current, index, index + 1);
+                        else if (act == 2) current.remove(index);
+                        PrefsManager.saveDockApps(this, current);
+                        showAppManagerDialog();
                     })
                     .show();
             })
@@ -411,51 +329,25 @@ public class MainActivity extends Activity {
         Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
         mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
         List<ResolveInfo> resolved = pm.queryIntentActivities(mainIntent, 0);
+        Collections.sort(resolved, (a, b) -> a.loadLabel(pm).toString().compareToIgnoreCase(b.loadLabel(pm).toString()));
 
         List<String> labels = new ArrayList<>();
         List<String> pkgs = new ArrayList<>();
         Set<String> seen = new HashSet<>(current);
-
-        Collections.sort(resolved, (a, b) ->
-            a.loadLabel(pm).toString().compareToIgnoreCase(b.loadLabel(pm).toString()));
-
         for (ResolveInfo ri : resolved) {
             String pkg = ri.activityInfo.packageName;
             if (!seen.add(pkg)) continue;
             pkgs.add(pkg);
             labels.add(ri.loadLabel(pm).toString());
         }
-
         new AlertDialog.Builder(this)
-            .setTitle("Add App to Vertical Dock")
+            .setTitle("Add App")
             .setItems(labels.toArray(new String[0]), (dlg, which) -> {
                 current.add(pkgs.get(which));
-                saveDockPackages(current);
-                Toast.makeText(this, "Added " + labels.get(which), Toast.LENGTH_SHORT).show();
-                showAppPickerDialog();
+                PrefsManager.saveDockApps(this, current);
+                showAppManagerDialog();
             })
-            .setNegativeButton("Back", (dlg, w) -> showAppPickerDialog())
+            .setNegativeButton("Back", (dlg, w) -> showAppManagerDialog())
             .show();
-    }
-
-    private void applyPresetWallpaper(int flags, boolean separateLock) {
-        new Thread(() -> {
-            try {
-                WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
-                if ((flags & WallpaperManager.FLAG_SYSTEM) != 0) {
-                    sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 0).apply();
-                    if (!isOurLiveWallpaperActive(wm)) {
-                        wm.setResource(R.drawable.wall_home, WallpaperManager.FLAG_SYSTEM);
-                    }
-                }
-                if ((flags & WallpaperManager.FLAG_LOCK) != 0) {
-                    int resId = separateLock ? R.drawable.wall_lock : R.drawable.wall_home;
-                    wm.setResource(resId, WallpaperManager.FLAG_LOCK);
-                }
-                runOnUiThread(() -> Toast.makeText(this, "Emerald Edge wallpaper applied!", Toast.LENGTH_SHORT).show());
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-        }).start();
     }
 }

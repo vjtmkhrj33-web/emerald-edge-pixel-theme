@@ -57,10 +57,10 @@ public class LiveEffectView extends View {
     }
 
     public void reload() {
-        SharedPreferences sp = getContext().getSharedPreferences(VerticalDockWidgetProvider.PREFS, Context.MODE_PRIVATE);
-        effectType = sp.getInt(EmeraldLiveWallpaperService.KEY_LIVE_EFFECT, 0);
-        bokehEnabled = sp.getBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, true);
-        wallMode = sp.getInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 0);
+        SharedPreferences sp = PrefsManager.sp(getContext());
+        effectType = sp.getInt(PrefsManager.KEY_LIVE_EFFECT, 0);
+        bokehEnabled = sp.getBoolean(PrefsManager.KEY_LIVE_BOKEH, true);
+        wallMode = sp.getInt(PrefsManager.KEY_WALL_MODE, 0);
 
         if (bgBitmap != null && !bgBitmap.isRecycled()) {
             bgBitmap.recycle();
@@ -201,6 +201,8 @@ public class LiveEffectView extends View {
                     paint.setColor(Color.argb(tw, 230, 250, 242));
                     c.drawCircle(px[i], py[i], 1.8f + (plen[i] * 0.03f), paint);
                 }
+                break;
+            case 6: // Off (Static Wallpaper Only)
                 break;
             default: // Rain
                 paint.setStyle(Paint.Style.STROKE);

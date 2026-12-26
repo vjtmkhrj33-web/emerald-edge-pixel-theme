@@ -5,30 +5,205 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <!-- 60fps Live Theme Background (Wallpaper + Rain/Snow/Drops/Fireflies/Pulse/Stars) -->
+    <!-- 60fps Live FX Canvas -->
     <com.emeraldedge.pixeltheme.LiveEffectView
         android:id="@+id/home_live_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Touch / Swipe Catcher for Pure Wallpaper -->
+    <!-- Gesture Catcher -->
     <View
         android:id="@+id/home_touch_surface"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Subtle Bottom-Center Hint Pill (Fades or unobtrusive) -->
-    <TextView
-        android:id="@+id/home_hint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="18dp"
-        android:text="Tap for Shade  ·  Swipe Up for Apps  ·  Hold for Studio"
-        android:textColor="#66E5E7EB"
-        android:textSize="11sp" />
+    <!-- Modular Home Widgets Canvas -->
+    <RelativeLayout
+        android:id="@+id/home_widgets_layer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingTop="58dp"
+        android:paddingBottom="28dp"
+        android:paddingLeft="24dp"
+        android:paddingRight="24dp">
 
-    <!-- Sliding Vertical Shade Panel (Hidden off-screen until tapped!) -->
+        <!-- Top-Left Widget Stack -->
+        <LinearLayout
+            android:id="@+id/w_top_stack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentStart="true"
+            android:orientation="vertical">
+
+            <TextClock
+                android:id="@+id/w_clock_single"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="hh:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="#FFFFFF"
+                android:textSize="54sp"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false" />
+
+            <LinearLayout
+                android:id="@+id/w_clock_stacked"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextClock
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="hh"
+                    android:format24Hour="HH"
+                    android:textColor="#FFFFFF"
+                    android:textSize="62sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false" />
+
+                <TextClock
+                    android:id="@+id/w_clock_stacked_min"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="mm"
+                    android:format24Hour="mm"
+                    android:textColor="#A7F3D0"
+                    android:textSize="62sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <TextClock
+                android:id="@+id/w_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:format12Hour="EEE, MMM d"
+                android:format24Hour="EEE, MMM d"
+                android:textColor="#A7F3D0"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_battery_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_outline_bg"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="85%  ·  Pixel"
+                android:textColor="#E5E7EB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_quote_card"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:maxWidth="240dp"
+                android:background="@drawable/drawer_glass_card_bg"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:text=""
+                android:textColor="#D1D5DB"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Right Vertical Rail (Dock Mode 2) -->
+        <ListView
+            android:id="@+id/w_right_rail"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/dock_pill_vertical_bg"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="10dp"
+            android:scrollbars="none"
+            android:visibility="gone" />
+
+        <!-- Bottom Stack (Search Pill + Bottom Dock) -->
+        <LinearLayout
+            android:id="@+id/w_bottom_stack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/w_search_pill"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/search_pill_vertical_bg"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp">
+
+                <ImageView
+                    android:id="@+id/w_search_g"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_google"
+                    android:scaleType="fitCenter" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageView
+                    android:id="@+id/w_search_mic"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="18dp"
+                    android:src="@drawable/ic_mic"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:id="@+id/w_search_gemini"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="18dp"
+                    android:src="@drawable/ic_gemini"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:id="@+id/w_search_lens"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_lens"
+                    android:scaleType="fitCenter" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/w_bottom_dock"
+                android:layout_width="match_parent"
+                android:layout_height="62dp"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@drawable/drawer_glass_card_bg"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+    </RelativeLayout>
+
+    <!-- Sliding Vertical Shade Panel (Dock Mode 0) -->
     <LinearLayout
         android:id="@+id/home_shade_panel"
         android:layout_width="232dp"
@@ -66,16 +241,6 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false" />
 
-        <TextView
-            android:id="@+id/home_shade_quote"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="4dp"
-            android:textColor="#9CA3AF"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
@@ -93,67 +258,25 @@
             android:horizontalSpacing="8dp"
             android:scrollbars="none"
             android:overScrollMode="never" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:background="@drawable/btn_outline_bg"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp">
-
-            <ImageView
-                android:id="@+id/home_search_g"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_weight="1"
-                android:src="@drawable/ic_google"
-                android:scaleType="fitCenter" />
-
-            <ImageView
-                android:id="@+id/home_search_mic"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_weight="1"
-                android:src="@drawable/ic_mic"
-                android:scaleType="fitCenter" />
-
-            <ImageView
-                android:id="@+id/home_search_gemini"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_weight="1"
-                android:src="@drawable/ic_gemini"
-                android:scaleType="fitCenter" />
-
-            <ImageView
-                android:id="@+id/home_search_lens"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_weight="1"
-                android:src="@drawable/ic_lens"
-                android:scaleType="fitCenter" />
-        </LinearLayout>
     </LinearLayout>
 
-    <!-- Frosted-Glass App Drawer Overlay (Swipe Up to open, Live FX runs behind!) -->
+    <!-- Niagara A-Z + Frosted Glass App Drawer Overlay -->
     <LinearLayout
         android:id="@+id/home_drawer_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="#66020805"
+        android:background="#73020805"
         android:paddingTop="48dp"
-        android:paddingBottom="24dp"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
+        android:paddingBottom="20dp"
+        android:paddingLeft="14dp"
+        android:paddingRight="8dp"
         android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/drawer_glass_card_bg"
@@ -174,8 +297,8 @@
 
             <ImageView
                 android:id="@+id/drawer_btn_studio"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:src="@drawable/ic_settings"
                 android:scaleType="fitCenter" />
 
@@ -189,17 +312,36 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
-        <GridView
-            android:id="@+id/drawer_apps_grid"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="14dp"
-            android:numColumns="4"
-            android:verticalSpacing="10dp"
-            android:horizontalSpacing="10dp"
-            android:scrollbars="none"
-            android:overScrollMode="never" />
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <GridView
+                android:id="@+id/drawer_apps_grid"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:numColumns="4"
+                android:verticalSpacing="10dp"
+                android:horizontalSpacing="8dp"
+                android:scrollbars="none"
+                android:overScrollMode="never" />
+
+            <!-- Niagara-style A-Z Quick-Jump Alphabet Rail -->
+            <LinearLayout
+                android:id="@+id/drawer_az_rail"
+                android:layout_width="26dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:background="@drawable/dock_pill_vertical_bg"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp" />
+        </LinearLayout>
 
     </LinearLayout>
 
