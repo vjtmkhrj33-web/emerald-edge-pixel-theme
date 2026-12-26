@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="EMERALD EDGE v5.0"
+            android:text="EMERALD EDGE v6.0"
             android:textColor="#A7F3D0"
             android:textSize="12sp"
             android:letterSpacing="0.18"
@@ -104,6 +104,17 @@
                     android:textStyle="bold"
                     android:textAllCaps="false" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_pin_shade_trigger"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_outline_bg"
+                android:text="+ Pin 1x1 Shade Trigger Button to Home"
+                android:textColor="#A7F3D0"
+                android:textSize="13sp"
+                android:textAllCaps="false" />
         </LinearLayout>
 
         <!-- 1-Tap Apply & Pin Hub -->
@@ -449,20 +460,31 @@
                 android:textSize="13sp"
                 android:textAllCaps="false" />
 
-            <CheckBox
-                android:id="@+id/chk_live_rain"
+            <TextView
+                android:id="@+id/txt_live_effect"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Realistic falling rain effect (60fps)"
-                android:textColor="#D1D5DB"
+                android:layout_marginTop="12dp"
+                android:text="Live Theme Effect: Rain"
+                android:textColor="#E5E7EB"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btn_pick_live_effect"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/btn_outline_bg"
+                android:text="Choose Live Effect (Rain, Snow, Drops...)"
+                android:textColor="#A7F3D0"
                 android:textSize="13sp"
-                android:buttonTint="#A7F3D0" />
+                android:textAllCaps="false" />
 
             <CheckBox
                 android:id="@+id/chk_live_bokeh"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:text="Soft emerald bokeh glow"
                 android:textColor="#D1D5DB"
                 android:textSize="13sp"
@@ -474,7 +496,7 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/btn_mint_bg"
-                android:text="Set Live Rain Wallpaper"
+                android:text="Activate Live Theme Wallpaper"
                 android:textColor="#064E3B"
                 android:textSize="14sp"
                 android:textStyle="bold"

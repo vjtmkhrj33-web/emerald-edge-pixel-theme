@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
             sp.edit().putBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, chkShadeRight.isChecked()).apply();
             startActivity(new Intent(this, ShadeDrawerActivity.class));
         });
+        findViewById(R.id.btn_pin_shade_trigger).setOnClickListener(v ->
+            pinWidget(ShadeTriggerWidgetProvider.class, "Emerald Shade + Button"));
 
         // 1-Tap Apply & Pin Hub
         findViewById(R.id.btn_apply_nova_icons).setOnClickListener(v -> applyIconPackInNova());
@@ -145,12 +147,24 @@ public class MainActivity extends Activity {
             applyOledBlack();
         });
 
-        // Live Rain & Bokeh Controls
-        CheckBox chkRain = findViewById(R.id.chk_live_rain);
+        // Live Theme Effect Buffet Controls
+        String[] effectNames = new String[] { "Rain", "Snow", "Water Drops", "Emerald Fireflies", "Digital Pulse", "OLED Starfield" };
+        TextView txtLiveEffect = findViewById(R.id.txt_live_effect);
+        int curEffect = sp.getInt(EmeraldLiveWallpaperService.KEY_LIVE_EFFECT, 0);
+        txtLiveEffect.setText("Live Theme Effect: " + effectNames[Math.max(0, Math.min(5, curEffect))]);
+
+        findViewById(R.id.btn_pick_live_effect).setOnClickListener(v ->
+            new AlertDialog.Builder(this)
+                .setTitle("Live Theme Buffet")
+                .setItems(effectNames, (dlg, which) -> {
+                    sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_EFFECT, which).apply();
+                    txtLiveEffect.setText("Live Theme Effect: " + effectNames[which]);
+                    Toast.makeText(this, "Live effect set to " + effectNames[which], Toast.LENGTH_SHORT).show();
+                })
+                .show());
+
         CheckBox chkBokeh = findViewById(R.id.chk_live_bokeh);
-        chkRain.setChecked(sp.getBoolean(EmeraldLiveWallpaperService.KEY_LIVE_RAIN, true));
         chkBokeh.setChecked(sp.getBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, true));
-        chkRain.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(EmeraldLiveWallpaperService.KEY_LIVE_RAIN, c).apply());
         chkBokeh.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, c).apply());
 
         findViewById(R.id.btn_set_live_rain).setOnClickListener(v -> {
@@ -253,21 +267,40 @@ public class MainActivity extends Activity {
                 }
                 sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 2).apply();
                 WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
-                wm.setBitmap(bmp, null, true, flags);
+                boolean liveActive = isOurLiveWallpaperActive(wm);
+                if (liveActive && (flags & WallpaperManager.FLAG_SYSTEM) != 0) {
+                    int lockOnly = flags & ~WallpaperManager.FLAG_SYSTEM;
+                    if (lockOnly != 0) wm.setBitmap(bmp, null, true, lockOnly);
+                } else {
+                    wm.setBitmap(bmp, null, true, flags);
+                }
                 bmp.recycle();
-                runOnUiThread(() -> Toast.makeText(this, "Custom wallpaper applied!", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(this, liveActive ? "Live wallpaper background updated!" : "Custom wallpaper applied!", Toast.LENGTH_SHORT).show());
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
 
+    private boolean isOurLiveWallpaperActive(WallpaperManager wm) {
+        try {
+            return wm.getWallpaperInfo() != null &&
+                getPackageName().equals(wm.getWallpaperInfo().getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void applyOledBlack() {
         new Thread(() -> {
             try {
+                WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
+                if (isOurLiveWallpaperActive(wm)) {
+                    runOnUiThread(() -> Toast.makeText(this, "Live theme updated to Pure OLED Black!", Toast.LENGTH_SHORT).show());
+                    return;
+                }
                 Bitmap oled = Bitmap.createBitmap(512, 1024, Bitmap.Config.ARGB_8888);
                 oled.eraseColor(Color.BLACK);
-                WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
                 wm.setBitmap(oled, null, true, WallpaperManager.FLAG_SYSTEM);
                 oled.recycle();
                 runOnUiThread(() -> Toast.makeText(this, "Pure OLED Black applied to Home!", Toast.LENGTH_SHORT).show());
@@ -399,7 +432,9 @@ public class MainActivity extends Activity {
                 WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
                 if ((flags & WallpaperManager.FLAG_SYSTEM) != 0) {
                     sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 0).apply();
-                    wm.setResource(R.drawable.wall_home, WallpaperManager.FLAG_SYSTEM);
+                    if (!isOurLiveWallpaperActive(wm)) {
+                        wm.setResource(R.drawable.wall_home, WallpaperManager.FLAG_SYSTEM);
+                    }
                 }
                 if ((flags & WallpaperManager.FLAG_LOCK) != 0) {
                     int resId = separateLock ? R.drawable.wall_lock : R.drawable.wall_home;
