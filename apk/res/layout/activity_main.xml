@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="EMERALD EDGE v3.6"
+            android:text="EMERALD EDGE v4.0"
             android:textColor="#A7F3D0"
             android:textSize="12sp"
             android:letterSpacing="0.18"
@@ -28,6 +28,83 @@
             android:textColor="#FFFFFF"
             android:textSize="25sp"
             android:fontFamily="sans-serif-medium" />
+
+        <!-- Slide-Out Shade Studio Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:background="@drawable/card_dark_bg"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slide-Out Shade (Tap / Gesture)"
+                android:textColor="#A7F3D0"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Keep your home screen 100% pure wallpaper. Set a Nova Gesture (e.g. Double Tap or Swipe) to open Emerald Shade — tap outside to hide it back."
+                android:textColor="#9CA3AF"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txt_shade_style"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Style: Frosted Glass"
+                android:textColor="#E5E7EB"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/chk_shade_right"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Slide in from Right edge (unchecked = Left)"
+                android:textColor="#D1D5DB"
+                android:textSize="13sp"
+                android:buttonTint="#A7F3D0" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_pick_shade_style"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Choose Shade Style"
+                    android:textColor="#A7F3D0"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_preview_shade"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_mint_bg"
+                    android:text="Preview Shade"
+                    android:textColor="#064E3B"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- 1-Tap Apply & Pin Hub -->
         <LinearLayout

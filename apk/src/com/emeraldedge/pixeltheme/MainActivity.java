@@ -39,6 +39,30 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         sp = getSharedPreferences(VerticalDockWidgetProvider.PREFS, MODE_PRIVATE);
 
+        // Slide-Out Shade Studio
+        String[] shadeNames = new String[] { "Frosted Glass", "Obsidian OLED", "Floating Glass Card", "Minimalist Clear" };
+        TextView txtShadeStyle = findViewById(R.id.txt_shade_style);
+        CheckBox chkShadeRight = findViewById(R.id.chk_shade_right);
+        int curStyle = sp.getInt(ShadeDrawerActivity.KEY_SHADE_STYLE, 0);
+        txtShadeStyle.setText("Style: " + shadeNames[Math.max(0, Math.min(3, curStyle))]);
+        chkShadeRight.setChecked(sp.getBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, false));
+        chkShadeRight.setOnCheckedChangeListener((btn, isChecked) ->
+            sp.edit().putBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, isChecked).apply());
+
+        findViewById(R.id.btn_pick_shade_style).setOnClickListener(v ->
+            new AlertDialog.Builder(this)
+                .setTitle("Choose Shade Style")
+                .setItems(shadeNames, (dlg, which) -> {
+                    sp.edit().putInt(ShadeDrawerActivity.KEY_SHADE_STYLE, which).apply();
+                    txtShadeStyle.setText("Style: " + shadeNames[which]);
+                })
+                .show());
+
+        findViewById(R.id.btn_preview_shade).setOnClickListener(v -> {
+            sp.edit().putBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, chkShadeRight.isChecked()).apply();
+            startActivity(new Intent(this, ShadeDrawerActivity.class));
+        });
+
         // 1-Tap Apply & Pin Hub
         findViewById(R.id.btn_apply_nova_icons).setOnClickListener(v -> applyIconPackInNova());
         findViewById(R.id.btn_pin_dock).setOnClickListener(v -> pinWidget(VerticalDockWidgetProvider.class, "Vertical Dock"));
