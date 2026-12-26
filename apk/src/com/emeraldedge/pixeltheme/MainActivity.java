@@ -14,6 +14,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -38,6 +39,17 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         sp = getSharedPreferences(VerticalDockWidgetProvider.PREFS, MODE_PRIVATE);
+
+        // Standalone Home Launcher Controls
+        findViewById(R.id.btn_set_default_home).setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+            } catch (Exception e) {
+                Toast.makeText(this, "Settings → Apps → Default apps → Home app → Emerald Edge Home", Toast.LENGTH_LONG).show();
+            }
+        });
+        findViewById(R.id.btn_launch_home).setOnClickListener(v ->
+            startActivity(new Intent(this, EmeraldHomeActivity.class)));
 
         // Slide-Out Shade Studio
         String[] shadeNames = new String[] { "Frosted Glass", "Obsidian OLED", "Floating Glass Card", "Minimalist Clear" };

@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="EMERALD EDGE v6.0"
+            android:text="EMERALD EDGE v7.0"
             android:textColor="#A7F3D0"
             android:textSize="12sp"
             android:letterSpacing="0.18"
@@ -24,10 +24,68 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Pixel 10 Pro XL Studio"
+            android:text="Standalone Custom Launcher &amp; Live Studio"
             android:textColor="#FFFFFF"
-            android:textSize="25sp"
+            android:textSize="22sp"
             android:fontFamily="sans-serif-medium" />
+
+        <!-- Standalone Launcher Activation Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:background="@drawable/card_dark_bg"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Standalone Home Launcher"
+                android:textColor="#A7F3D0"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="All-in-one: 60fps Live FX wallpaper, Tap-to-Slide Shade, and Swipe-Up Frosted Glass App Drawer. No Nova or third-party widgets needed."
+                android:textColor="#9CA3AF"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_set_default_home"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/btn_mint_bg"
+                    android:text="Set as Home App"
+                    android:textColor="#064E3B"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_launch_home"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Open Home Screen"
+                    android:textColor="#A7F3D0"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- Slide-Out Shade Studio Card -->
         <LinearLayout

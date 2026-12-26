@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/home_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <!-- 60fps Live Theme Background (Wallpaper + Rain/Snow/Drops/Fireflies/Pulse/Stars) -->
+    <com.emeraldedge.pixeltheme.LiveEffectView
+        android:id="@+id/home_live_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Touch / Swipe Catcher for Pure Wallpaper -->
+    <View
+        android:id="@+id/home_touch_surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Subtle Bottom-Center Hint Pill (Fades or unobtrusive) -->
+    <TextView
+        android:id="@+id/home_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="18dp"
+        android:text="Tap for Shade  ·  Swipe Up for Apps  ·  Hold for Studio"
+        android:textColor="#66E5E7EB"
+        android:textSize="11sp" />
+
+    <!-- Sliding Vertical Shade Panel (Hidden off-screen until tapped!) -->
+    <LinearLayout
+        android:id="@+id/home_shade_panel"
+        android:layout_width="232dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:orientation="vertical"
+        android:paddingTop="52dp"
+        android:paddingBottom="28dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:background="@drawable/shade_frosted_bg"
+        android:visibility="gone">
+
+        <TextClock
+            android:id="@+id/home_shade_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:format12Hour="EEE, MMM d"
+            android:format24Hour="EEE, MMM d"
+            android:textColor="#A7F3D0"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextClock
+            android:id="@+id/home_shade_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="2dp"
+            android:format12Hour="hh:mm"
+            android:format24Hour="HH:mm"
+            android:textColor="#FFFFFF"
+            android:textSize="50sp"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false" />
+
+        <TextView
+            android:id="@+id/home_shade_quote"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="4dp"
+            android:textColor="#9CA3AF"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="14dp"
+            android:background="#33A7F3D0" />
+
+        <GridView
+            android:id="@+id/home_shade_grid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:numColumns="2"
+            android:verticalSpacing="6dp"
+            android:horizontalSpacing="8dp"
+            android:scrollbars="none"
+            android:overScrollMode="never" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@drawable/btn_outline_bg"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp">
+
+            <ImageView
+                android:id="@+id/home_search_g"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_weight="1"
+                android:src="@drawable/ic_google"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/home_search_mic"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_weight="1"
+                android:src="@drawable/ic_mic"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/home_search_gemini"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_weight="1"
+                android:src="@drawable/ic_gemini"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/home_search_lens"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_weight="1"
+                android:src="@drawable/ic_lens"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Frosted-Glass App Drawer Overlay (Swipe Up to open, Live FX runs behind!) -->
+    <LinearLayout
+        android:id="@+id/home_drawer_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="#66020805"
+        android:paddingTop="48dp"
+        android:paddingBottom="24dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/drawer_glass_card_bg"
+            android:paddingLeft="14dp"
+            android:paddingRight="10dp">
+
+            <EditText
+                android:id="@+id/drawer_search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="Search apps..."
+                android:textColor="#FFFFFF"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:singleLine="true" />
+
+            <ImageView
+                android:id="@+id/drawer_btn_studio"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/ic_settings"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/drawer_btn_close"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:gravity="center"
+                android:text="✕"
+                android:textColor="#A7F3D0"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <GridView
+            android:id="@+id/drawer_apps_grid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="14dp"
+            android:numColumns="4"
+            android:verticalSpacing="10dp"
+            android:horizontalSpacing="10dp"
+            android:scrollbars="none"
+            android:overScrollMode="never" />
+
+    </LinearLayout>
+
+</FrameLayout>
