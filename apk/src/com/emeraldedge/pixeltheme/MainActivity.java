@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
         CheckBox chkShadeRight = findViewById(R.id.chk_shade_right);
         int curStyle = sp.getInt(ShadeDrawerActivity.KEY_SHADE_STYLE, 0);
         txtShadeStyle.setText("Style: " + shadeNames[Math.max(0, Math.min(3, curStyle))]);
-        chkShadeRight.setChecked(sp.getBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, false));
+        chkShadeRight.setChecked(sp.getBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, true));
         chkShadeRight.setOnCheckedChangeListener((btn, isChecked) ->
             sp.edit().putBoolean(ShadeDrawerActivity.KEY_SHADE_RIGHT, isChecked).apply());
 
@@ -140,7 +140,31 @@ public class MainActivity extends Activity {
             applyPresetWallpaper(WallpaperManager.FLAG_SYSTEM, false));
         findViewById(R.id.btn_apply_both).setOnClickListener(v ->
             applyPresetWallpaper(WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK, true));
-        findViewById(R.id.btn_apply_oled).setOnClickListener(v -> applyOledBlack());
+        findViewById(R.id.btn_apply_oled).setOnClickListener(v -> {
+            sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 1).apply();
+            applyOledBlack();
+        });
+
+        // Live Rain & Bokeh Controls
+        CheckBox chkRain = findViewById(R.id.chk_live_rain);
+        CheckBox chkBokeh = findViewById(R.id.chk_live_bokeh);
+        chkRain.setChecked(sp.getBoolean(EmeraldLiveWallpaperService.KEY_LIVE_RAIN, true));
+        chkBokeh.setChecked(sp.getBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, true));
+        chkRain.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(EmeraldLiveWallpaperService.KEY_LIVE_RAIN, c).apply());
+        chkBokeh.setOnCheckedChangeListener((b, c) -> sp.edit().putBoolean(EmeraldLiveWallpaperService.KEY_LIVE_BOKEH, c).apply());
+
+        findViewById(R.id.btn_set_live_rain).setOnClickListener(v -> {
+            try {
+                Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+                intent.putExtra(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    new ComponentName(this, EmeraldLiveWallpaperService.class)
+                );
+                startActivity(intent);
+            } catch (Exception e) {
+                Toast.makeText(this, "Open Wallpaper & style → Live wallpapers → Emerald Edge Live Rain", Toast.LENGTH_LONG).show();
+            }
+        });
 
         // Ecosystem Launchers
         findViewById(R.id.btn_open_muviz).setOnClickListener(v -> launchByKeyword("muviz", "Muviz Edge"));
@@ -224,6 +248,10 @@ public class MainActivity extends Activity {
                     bmp = BitmapFactory.decodeStream(s2, null, opts);
                 }
                 if (bmp == null) throw new IllegalStateException("Could not decode image");
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "live_custom_wall.jpg"))) {
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                }
+                sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 2).apply();
                 WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
                 wm.setBitmap(bmp, null, true, flags);
                 bmp.recycle();
@@ -370,6 +398,7 @@ public class MainActivity extends Activity {
             try {
                 WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
                 if ((flags & WallpaperManager.FLAG_SYSTEM) != 0) {
+                    sp.edit().putInt(EmeraldLiveWallpaperService.KEY_LIVE_WALL_MODE, 0).apply();
                     wm.setResource(R.drawable.wall_home, WallpaperManager.FLAG_SYSTEM);
                 }
                 if ((flags & WallpaperManager.FLAG_LOCK) != 0) {

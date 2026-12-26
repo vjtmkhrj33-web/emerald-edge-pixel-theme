@@ -3,52 +3,41 @@
     android:id="@+id/shade_backdrop"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#33000000">
+    android:background="#26000000">
 
     <LinearLayout
         android:id="@+id/shade_panel"
-        android:layout_width="188dp"
+        android:layout_width="228dp"
         android:layout_height="match_parent"
-        android:layout_gravity="start"
+        android:layout_gravity="end"
         android:orientation="vertical"
-        android:paddingTop="48dp"
+        android:paddingTop="52dp"
         android:paddingBottom="28dp"
-        android:paddingLeft="18dp"
-        android:paddingRight="18dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
         android:background="@drawable/shade_frosted_bg">
 
         <TextClock
             android:id="@+id/shade_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="end"
             android:format12Hour="EEE, MMM d"
             android:format24Hour="EEE, MMM d"
-            android:textAllCaps="true"
-            android:textColor="#D1D5DB"
-            android:textSize="12sp"
-            android:letterSpacing="0.12"
+            android:textColor="#A7F3D0"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextClock
-            android:id="@+id/shade_hour"
+            android:id="@+id/shade_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:format12Hour="hh"
-            android:format24Hour="HH"
+            android:layout_gravity="end"
+            android:layout_marginTop="2dp"
+            android:format12Hour="hh:mm"
+            android:format24Hour="HH:mm"
             android:textColor="#FFFFFF"
-            android:textSize="54sp"
-            android:fontFamily="sans-serif-medium"
-            android:includeFontPadding="false" />
-
-        <TextClock
-            android:id="@+id/shade_minute"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="mm"
-            android:format24Hour="mm"
-            android:textColor="#A7F3D0"
-            android:textSize="54sp"
+            android:textSize="50sp"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false" />
 
@@ -56,7 +45,8 @@
             android:id="@+id/shade_quote"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_gravity="end"
+            android:layout_marginTop="4dp"
             android:text=""
             android:textColor="#9CA3AF"
             android:textSize="12sp"
@@ -65,8 +55,8 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="14dp"
             android:background="#33A7F3D0" />
 
         <GridView
@@ -75,8 +65,8 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:numColumns="2"
-            android:verticalSpacing="16dp"
-            android:horizontalSpacing="12dp"
+            android:verticalSpacing="6dp"
+            android:horizontalSpacing="8dp"
             android:scrollbars="none"
             android:overScrollMode="never" />
 
