@@ -115,6 +115,27 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
 
+            <!-- Top Under-Clock Search Bar (Pos 1) -->
+            <LinearLayout
+                android:id="@+id/w_search_top"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/search_pill_vertical_bg"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:visibility="gone">
+
+                <ImageView android:id="@+id/w_search_top_g" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_google" android:scaleType="fitCenter" />
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <ImageView android:id="@+id/w_search_top_mic" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="16dp" android:src="@drawable/ic_mic" android:scaleType="fitCenter" />
+                <ImageView android:id="@+id/w_search_top_gemini" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="16dp" android:src="@drawable/ic_gemini" android:scaleType="fitCenter" />
+                <ImageView android:id="@+id/w_search_top_play" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="16dp" android:src="@drawable/ic_playstore" android:scaleType="fitCenter" />
+                <ImageView android:id="@+id/w_search_top_lens" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_lens" android:scaleType="fitCenter" />
+            </LinearLayout>
+
             <!-- External App Widgets Host Container -->
             <LinearLayout
                 android:id="@+id/w_external_widgets"
@@ -122,6 +143,27 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Vertical Edge Search Bar (Pos 2/3) -->
+        <LinearLayout
+            android:id="@+id/w_search_vert"
+            android:layout_width="54dp"
+            android:layout_height="260dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:background="@drawable/search_pill_vertical_bg"
+            android:visibility="gone">
+
+            <ImageView android:id="@+id/w_search_vert_g" android:layout_width="24dp" android:layout_height="24dp" android:layout_weight="1" android:src="@drawable/ic_google" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/w_search_vert_mic" android:layout_width="22dp" android:layout_height="22dp" android:layout_weight="1" android:src="@drawable/ic_mic" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/w_search_vert_gemini" android:layout_width="22dp" android:layout_height="22dp" android:layout_weight="1" android:src="@drawable/ic_gemini" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/w_search_vert_play" android:layout_width="22dp" android:layout_height="22dp" android:layout_weight="1" android:src="@drawable/ic_playstore" android:scaleType="fitCenter" />
+            <ImageView android:id="@+id/w_search_vert_lens" android:layout_width="22dp" android:layout_height="22dp" android:layout_weight="1" android:src="@drawable/ic_lens" android:scaleType="fitCenter" />
         </LinearLayout>
 
         <ListView
@@ -180,8 +222,16 @@
                     android:id="@+id/w_search_gemini"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:layout_marginEnd="18dp"
+                    android:layout_marginEnd="16dp"
                     android:src="@drawable/ic_gemini"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:id="@+id/w_search_play"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="16dp"
+                    android:src="@drawable/ic_playstore"
                     android:scaleType="fitCenter" />
 
                 <ImageView
@@ -351,14 +401,13 @@
                 android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
-                <GridView
-                    android:id="@+id/drawer_apps_grid"
+                <ListView
+                    android:id="@+id/drawer_apps_list"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:numColumns="4"
-                    android:verticalSpacing="10dp"
-                    android:horizontalSpacing="8dp"
+                    android:divider="@android:color/transparent"
+                    android:dividerHeight="8dp"
                     android:scrollbars="none"
                     android:overScrollMode="never" />
 

@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     private final String[] accentNames = { "Warm Amber (Video)", "Steel Blue (Video)", "Pure White", "Emerald Mint", "Coral" };
     private final String[] dockModes = { "Tap-to-Slide Shade", "Bottom Glass Dock", "Right Vertical Rail", "Hidden" };
     private final String[] shadeNames = { "Frosted Glass", "Obsidian OLED", "Floating Glass Card", "Minimalist Clear" };
-    private final String[] gestureActions = { "Toggle Shade", "Open App Drawer", "Global Search", "Notifications", "Open Studio", "None" };
+    private final String[] gestureActions = { "Toggle Shade", "Open App Drawer", "Global Search", "Notifications", "Open Studio", "None", "Lock Screen" };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -123,19 +123,26 @@ public class MainActivity extends Activity {
                 })
                 .show());
 
+        final CheckBox chkApplyLock = findViewById(R.id.chk_wall_apply_lock);
         findViewById(R.id.btn_pick_custom_wall).setOnClickListener(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             pick.addCategory(Intent.CATEGORY_OPENABLE);
             pick.setType("image/*");
             startActivityForResult(pick, REQ_PICK_WALLPAPER);
         });
-        findViewById(R.id.btn_wall_fern).setOnClickListener(v -> {
+        findViewById(R.id.card_wall_superman).setOnClickListener(v -> {
             sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 0).apply();
-            Toast.makeText(this, "Wallpaper set to Emerald Fern", Toast.LENGTH_SHORT).show();
+            if (chkApplyLock.isChecked()) applyLockResource(R.drawable.wall_home);
+            Toast.makeText(this, "Wallpaper: Dark Superman", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.card_wall_fern).setOnClickListener(v -> {
+            sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 3).apply();
+            if (chkApplyLock.isChecked()) applyLockResource(R.drawable.wall_fern);
+            Toast.makeText(this, "Wallpaper: Emerald Fern", Toast.LENGTH_SHORT).show();
         });
         findViewById(R.id.btn_wall_oled).setOnClickListener(v -> {
             sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 1).apply();
-            Toast.makeText(this, "Wallpaper set to Pure OLED Black", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Wallpaper: Pure OLED Black", Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -176,13 +183,29 @@ public class MainActivity extends Activity {
         SeekBar seekSz = findViewById(R.id.seek_icon_size);
         int dp = sp.getInt(PrefsManager.KEY_ICON_DP, 38);
         seekSz.setProgress(Math.max(0, Math.min(28, dp - 28)));
-        txtSz.setText("Icon Size: " + dp + " dp");
+        txtSz.setText("Deck Icon Size: " + dp + " dp");
         seekSz.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
                 int v = 28 + progress;
-                txtSz.setText("Icon Size: " + v + " dp");
+                txtSz.setText("Deck Icon Size: " + v + " dp");
                 sp.edit().putInt(PrefsManager.KEY_ICON_DP, v).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        });
+
+        TextView txtDrwSz = findViewById(R.id.txt_drawer_icon_size);
+        SeekBar seekDrwSz = findViewById(R.id.seek_drawer_icon_size);
+        int drwDp = sp.getInt(PrefsManager.KEY_DRAWER_ICON_DP, 32);
+        seekDrwSz.setProgress(Math.max(0, Math.min(28, drwDp - 24)));
+        txtDrwSz.setText("App Drawer Icon Size: " + drwDp + " dp");
+        seekDrwSz.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                int v = 24 + progress;
+                txtDrwSz.setText("App Drawer Icon Size: " + v + " dp");
+                sp.edit().putInt(PrefsManager.KEY_DRAWER_ICON_DP, v).apply();
             }
             @Override public void onStartTrackingTouch(SeekBar sb) {}
             @Override public void onStopTrackingTouch(SeekBar sb) {}
@@ -195,8 +218,32 @@ public class MainActivity extends Activity {
         bindCheck(R.id.chk_w_clock, PrefsManager.KEY_W_CLOCK, true);
         bindCheck(R.id.chk_w_clock_stacked, PrefsManager.KEY_W_CLOCK_STACKED, false);
         bindCheck(R.id.chk_w_battery, PrefsManager.KEY_W_BATTERY, true);
-        bindCheck(R.id.chk_w_search, PrefsManager.KEY_W_SEARCH, false);
+        bindCheck(R.id.chk_w_search, PrefsManager.KEY_W_SEARCH, true);
+        bindCheck(R.id.chk_search_gemini, PrefsManager.KEY_SEARCH_GEMINI, true);
+        bindCheck(R.id.chk_search_play, PrefsManager.KEY_SEARCH_PLAY, true);
         bindCheck(R.id.chk_w_quote, PrefsManager.KEY_W_QUOTE, false);
+
+        final String[] posNames = { "Bottom", "Top Under-Clock", "Vertical Left", "Vertical Right" };
+        final Button btnPos = findViewById(R.id.btn_search_pos);
+        int curPos = Math.max(0, Math.min(3, sp.getInt(PrefsManager.KEY_SEARCH_POS, 0)));
+        btnPos.setText("Pos: " + posNames[curPos]);
+        btnPos.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Search Bar Position")
+            .setItems(posNames, (d, w) -> {
+                sp.edit().putInt(PrefsManager.KEY_SEARCH_POS, w).apply();
+                btnPos.setText("Pos: " + posNames[w]);
+            }).show());
+
+        final String[] styleNames = { "Frosted Glass", "OLED Black", "Accent Outline" };
+        final Button btnStyle = findViewById(R.id.btn_search_style);
+        int curStyle = Math.max(0, Math.min(2, sp.getInt(PrefsManager.KEY_SEARCH_STYLE, 0)));
+        btnStyle.setText("Style: " + styleNames[curStyle]);
+        btnStyle.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Search Bar Style")
+            .setItems(styleNames, (d, w) -> {
+                sp.edit().putInt(PrefsManager.KEY_SEARCH_STYLE, w).apply();
+                btnStyle.setText("Style: " + styleNames[w]);
+            }).show());
 
         EditText edtQuote = findViewById(R.id.edt_quote_text);
         edtQuote.setText(sp.getString(PrefsManager.KEY_QUOTE_TEXT, ""));
@@ -210,9 +257,11 @@ public class MainActivity extends Activity {
 
     private void setupGesturesTab() {
         bindGestureBtn(R.id.btn_g_tap, "Single Tap", PrefsManager.KEY_G_TAP, 0);
-        bindGestureBtn(R.id.btn_g_double, "Double Tap", PrefsManager.KEY_G_DOUBLE_TAP, 1);
+        bindGestureBtn(R.id.btn_g_double, "Double Tap", PrefsManager.KEY_G_DOUBLE_TAP, 6);
         bindGestureBtn(R.id.btn_g_up, "Swipe Up", PrefsManager.KEY_G_SWIPE_UP, 1);
         bindGestureBtn(R.id.btn_g_down, "Swipe Down", PrefsManager.KEY_G_SWIPE_DOWN, 3);
+        bindGestureBtn(R.id.btn_g_left, "Swipe Left", PrefsManager.KEY_G_SWIPE_LEFT, 0);
+        bindGestureBtn(R.id.btn_g_right, "Swipe Right", PrefsManager.KEY_G_SWIPE_RIGHT, 0);
         bindGestureBtn(R.id.btn_g_long, "Long Press", PrefsManager.KEY_G_LONG_PRESS, 4);
 
         findViewById(R.id.btn_export_backup).setOnClickListener(v -> {
@@ -278,6 +327,11 @@ public class MainActivity extends Activity {
                         try (FileOutputStream fos = new FileOutputStream(new File(getFilesDir(), "live_custom_wall.jpg"))) {
                             bmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
                         }
+                        CheckBox chkLock = findViewById(R.id.chk_wall_apply_lock);
+                        if (chkLock != null && chkLock.isChecked()) {
+                            android.app.WallpaperManager.getInstance(getApplicationContext())
+                                .setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_LOCK);
+                        }
                         bmp.recycle();
                         sp.edit().putInt(PrefsManager.KEY_WALL_MODE, 2).apply();
                         runOnUiThread(() -> Toast.makeText(this, "Custom wallpaper saved (Live FX active!)", Toast.LENGTH_SHORT).show());
@@ -287,6 +341,15 @@ public class MainActivity extends Activity {
                 }
             }).start();
         }
+    }
+
+    private void applyLockResource(final int resId) {
+        new Thread(() -> {
+            try {
+                android.app.WallpaperManager.getInstance(getApplicationContext())
+                    .setResource(resId, android.app.WallpaperManager.FLAG_LOCK);
+            } catch (Exception ignored) {}
+        }).start();
     }
 
     private String getAppLabel(String pkg) {

@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="EMERALD OS v10.0"
+        android:text="EMERALD OS v1.0"
         android:textColor="#A7F3D0"
         android:textSize="11sp"
         android:letterSpacing="0.18"
@@ -156,22 +156,69 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Wallpaper Background (Live FX stays active)"
-                    android:textColor="#A7F3D0"
+                    android:text="Wallpaper Selector (Live FX stays active)"
+                    android:textColor="#FDBA74"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btn_pick_custom_wall"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/btn_mint_bg"
-                    android:text="Pick Any Wallpaper from Gallery"
-                    android:textColor="#064E3B"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/card_wall_superman"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:orientation="vertical"
+                        android:background="@drawable/drawer_glass_card_bg"
+                        android:padding="8dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="110dp"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/wall_home" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Dark Superman"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/card_wall_fern"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:orientation="vertical"
+                        android:background="@drawable/drawer_glass_card_bg"
+                        android:padding="8dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="110dp"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/wall_fern" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Emerald Fern"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -180,29 +227,40 @@
                     android:orientation="horizontal">
 
                     <Button
-                        android:id="@+id/btn_wall_fern"
+                        android:id="@+id/btn_wall_oled"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
+                        android:layout_height="44dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/btn_outline_bg"
-                        android:text="Emerald Fern"
-                        android:textColor="#A7F3D0"
-                        android:textSize="13sp"
+                        android:text="Pure OLED Black"
+                        android:textColor="#D1D5DB"
+                        android:textSize="12sp"
                         android:textAllCaps="false" />
 
                     <Button
-                        android:id="@+id/btn_wall_oled"
+                        android:id="@+id/btn_pick_custom_wall"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
+                        android:layout_height="44dp"
                         android:layout_weight="1"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/btn_outline_bg"
-                        android:text="Pure OLED Black"
-                        android:textColor="#D1D5DB"
-                        android:textSize="13sp"
+                        android:background="@drawable/btn_mint_bg"
+                        android:text="+ Pick Gallery"
+                        android:textColor="#064E3B"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
                         android:textAllCaps="false" />
                 </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/chk_wall_apply_lock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Also apply selected wallpaper to Lock Screen"
+                    android:textColor="#D1D5DB"
+                    android:textSize="12sp"
+                    android:buttonTint="#FDBA74" />
             </LinearLayout>
 
             <!-- TAB 2: LAYOUT & DOCK -->
@@ -280,7 +338,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Icon Size: 38 dp"
+                    android:text="Deck Icon Size: 38 dp"
                     android:textColor="#E5E7EB"
                     android:textSize="13sp" />
 
@@ -290,6 +348,22 @@
                     android:layout_height="wrap_content"
                     android:max="28"
                     android:progress="10" />
+
+                <TextView
+                    android:id="@+id/txt_drawer_icon_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="App Drawer Icon Size: 32 dp"
+                    android:textColor="#E5E7EB"
+                    android:textSize="13sp" />
+
+                <SeekBar
+                    android:id="@+id/seek_drawer_icon_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="28"
+                    android:progress="8" />
 
                 <Button
                     android:id="@+id/btn_manage_dock_apps"
@@ -354,10 +428,68 @@
                     android:id="@+id/chk_w_search"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Show Frosted Search Pill (G, Mic, Gemini, Lens)"
+                    android:text="Show Persistent Google Search Bar"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     android:buttonTint="#A7F3D0" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_search_pos"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        android:background="@drawable/btn_outline_bg"
+                        android:text="Pos: Bottom"
+                        android:textColor="#A7F3D0"
+                        android:textSize="12sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/btn_search_style"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/btn_outline_bg"
+                        android:text="Style: Frosted"
+                        android:textColor="#A7F3D0"
+                        android:textSize="12sp"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/chk_search_gemini"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Gemini"
+                        android:textColor="#D1D5DB"
+                        android:textSize="12sp"
+                        android:buttonTint="#A7F3D0" />
+
+                    <CheckBox
+                        android:id="@+id/chk_search_play"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Play Store"
+                        android:textColor="#D1D5DB"
+                        android:textSize="12sp"
+                        android:buttonTint="#A7F3D0" />
+                </LinearLayout>
 
                 <CheckBox
                     android:id="@+id/chk_w_quote"
@@ -440,6 +572,28 @@
                     android:layout_marginTop="8dp"
                     android:background="@drawable/btn_outline_bg"
                     android:text="Swipe Down: Notifications"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_g_left"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Swipe Left: Toggle Shade"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/btn_g_right"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/btn_outline_bg"
+                    android:text="Swipe Right: Toggle Shade"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"
                     android:textAllCaps="false" />

@@ -98,7 +98,8 @@ public class EmeraldLiveWallpaperService extends WallpaperService {
             }
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = 2;
-            bgBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.wall_home, opts);
+            int resId = (wallMode == 3) ? R.drawable.wall_fern : R.drawable.wall_home;
+            bgBitmap = BitmapFactory.decodeResource(getResources(), resId, opts);
         }
 
         private void initParticles(int w, int h) {

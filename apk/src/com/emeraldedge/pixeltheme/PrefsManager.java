@@ -24,6 +24,7 @@ public final class PrefsManager {
     public static final String KEY_SHADE_STYLE = "shade_style"; // 0=Frosted, 1=Obsidian, 2=Floating, 3=Clear
     public static final String KEY_SHADE_RIGHT = "shade_right";
     public static final String KEY_ICON_DP = "icon_dp";
+    public static final String KEY_DRAWER_ICON_DP = "drawer_icon_dp";
     public static final String KEY_SHOW_LABELS = "show_labels";
     public static final String KEY_DOCK_APPS = "dock_apps";
 
@@ -34,12 +35,18 @@ public final class PrefsManager {
     public static final String KEY_W_QUOTE = "w_quote";
     public static final String KEY_QUOTE_TEXT = "quote_text";
     public static final String KEY_W_SEARCH = "w_search";
+    public static final String KEY_SEARCH_POS = "search_pos"; // 0=Bottom, 1=Top, 2=VertLeft, 3=VertRight
+    public static final String KEY_SEARCH_STYLE = "search_style"; // 0=Frosted, 1=OLED, 2=AccentOutline
+    public static final String KEY_SEARCH_GEMINI = "search_gemini";
+    public static final String KEY_SEARCH_PLAY = "search_play";
 
     // Gestures (0=Shade, 1=AppDrawer, 2=Search, 3=Notifications, 4=Studio, 5=None)
     public static final String KEY_G_TAP = "g_tap";
     public static final String KEY_G_DOUBLE_TAP = "g_double_tap";
     public static final String KEY_G_SWIPE_UP = "g_swipe_up";
     public static final String KEY_G_SWIPE_DOWN = "g_swipe_down";
+    public static final String KEY_G_SWIPE_LEFT = "g_swipe_left";
+    public static final String KEY_G_SWIPE_RIGHT = "g_swipe_right";
     public static final String KEY_G_LONG_PRESS = "g_long_press";
 
     // Hidden Apps & External Widgets
